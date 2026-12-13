@@ -6,6 +6,11 @@ using UnityEngine;
 public class CameraController : MonoBehaviour
 {
     private CinemachinePanTilt panTilt;
+    private CinemachineCamera cinemachineCamera;
+
+    private PlayerController player;//玩家
+    private Transform followTarget;//相机跟随点（Player 下的 CameraTarget）
+    private Vector3 followTargetStandPos;//站立时跟随点的本地位置
 
     //当前垂直旋转角度
     private float pitch;
@@ -18,14 +23,20 @@ public class CameraController : MonoBehaviour
     public float minPitch = -70f;
     public float macPitch = 70f;
 
+    [Header("下蹲视角")]
+    [Tooltip("下蹲时相机随蹲姿下降的高度")] public float crouchCameraOffset = 1f;
+
     private void Awake()
     {
         panTilt = GetComponent<CinemachinePanTilt>();
+        cinemachineCamera = GetComponent<CinemachineCamera>();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        InitFollowTarget();
+
         if (panTilt == null) return;
 
         //初始化俯仰角
@@ -40,6 +51,21 @@ public class CameraController : MonoBehaviour
         //隐藏鼠标光标，按Esc恢复显示
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+    }
+
+    /// <summary>
+    /// 找到 Player 下的相机跟随点，并记录站立时的本地高度
+    /// </summary>
+    private void InitFollowTarget()
+    {
+        player = FindFirstObjectByType<PlayerController>();
+        if (player == null || cinemachineCamera == null) return;
+
+        Transform target = cinemachineCamera.Target.TrackingTarget;
+        if (target == null || !target.IsChildOf(player.transform)) return;//若不是玩家的子物体不接管
+
+        followTarget = target;
+        followTargetStandPos = target.localPosition;
     }
 
     // Update is called once per frame
@@ -71,6 +97,14 @@ public class CameraController : MonoBehaviour
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
+        }
+
+        //下蹲时压低跟随点，视角同步下降
+        if (followTarget != null)
+        {
+            Vector3 pos = followTargetStandPos;
+            pos.y -= crouchCameraOffset * player.CrouchAmount;
+            followTarget.localPosition = pos;
         }
     }
 }

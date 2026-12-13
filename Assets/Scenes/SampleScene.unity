@@ -238,7 +238,7 @@ Transform:
   m_GameObject: {fileID: 68805842}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.1, y: 0.6, z: -6.72}
+  m_LocalPosition: {x: -0.1, y: 0.546, z: -6.72}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -260,6 +260,7 @@ MonoBehaviour:
   mouseSensitivityY: 1
   minPitch: -70
   macPitch: 70
+  crouchCameraOffset: 1
 --- !u!1 &136281020
 GameObject:
   m_ObjectHideFlags: 0
@@ -583,9 +584,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71a38424007fbc14da10a34123778896, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  moveDirection: {x: 0, y: 0, z: 0}
+  gravity: -20
+  moveSpeed: 0
+  verticalVelocity: 0
+  eps: 0.000001
   walkSpeed: 4
   runSpeed: 6
   crouchSpeed: 2
+  crouchHeight: 1
+  crouchTransitionTime: 0.15
+  jumpHeight: 2
+  jumpBufferTime: 0.2
+  coyoteTime: 0.1
+  runInput: 304
+  jumpInput: 32
+  crouchInput: 306
+  hState: 0
 --- !u!143 &702809857
 CharacterController:
   m_ObjectHideFlags: 0
@@ -618,7 +633,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 702809855}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -677,7 +692,7 @@ Transform:
   m_GameObject: {fileID: 702809855}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.1, y: 0, z: -6.72}
+  m_LocalPosition: {x: -0.1, y: -0.054, z: -6.72}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -868,7 +883,7 @@ Transform:
   m_GameObject: {fileID: 963194225}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.1, y: 0.6, z: -6.72}
+  m_LocalPosition: {x: -0.1, y: 0.546, z: -6.72}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
