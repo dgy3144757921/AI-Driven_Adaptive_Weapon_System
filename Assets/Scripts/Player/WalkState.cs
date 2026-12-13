@@ -10,6 +10,7 @@ public class WalkState : StateBase
     public override void OnEnter()
     {
         Player.moveSpeed = Player.walkSpeed;
+        Player.SetPlayerFootSound(Player.walkSound, true , 1f);//ÔÚ OnEnter Á¢¿ÌÆð²¥£¬±ÜÃâ×´Ì¬ÇÐ»»ÂýÒ»Ö¡
     }
     public override void OnUpdate()
     {
@@ -39,6 +40,6 @@ public class WalkState : StateBase
     }
     public override void OnExit()
     {
-        
+        Player.SetPlayerFootSound(Player.walkSound, false , 1f);
     }
 }

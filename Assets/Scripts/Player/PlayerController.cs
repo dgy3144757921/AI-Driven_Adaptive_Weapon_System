@@ -28,6 +28,8 @@ public enum VerticalState
 public class PlayerController : MonoBehaviour
 {
     private CharacterController characterController;
+    private AudioSource footstepSource;//循环脚步音效
+    private AudioSource sfxSource;//一次性音效（起跳、落地）
 
     public Vector3 moveDirection;//移动方向
     public float gravity = -20f;//重力
@@ -66,8 +68,7 @@ public class PlayerController : MonoBehaviour
 
     [Header("玩家状态")]
     [Tooltip("水平移动状态")] public HorizontalState hState;
-
-    // 竖直状态：由竖直速度符号推导
+    // 竖直移动状态：由竖直速度符号推导
     public VerticalState vState
     {
         get
@@ -76,6 +77,13 @@ public class PlayerController : MonoBehaviour
             return characterController.isGrounded ? VerticalState.grounded : VerticalState.fall;//竖直方向速度向下，isGrounded为在地上，否则为下落状态 
         }
     }
+
+    [Header("音效")]
+    [Tooltip("行走音效")] public AudioClip walkSound;
+    [Tooltip("奔跑音效")] public AudioClip runSound;
+    [Tooltip("起跳音效")] public AudioClip jumpSound;
+    [Tooltip("落地音效")] public AudioClip landSound;
+    [Tooltip("最短滞空时间：在下落状态里的时间短于该值不播落地音效")] public float landSoundMinAirTime = 0.3f;
 
     /// <summary>
     /// 落地时按当前水平输入进入的贴地状态
@@ -102,6 +110,16 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+
+        //脚步音效打开Loop
+        footstepSource = GetComponent<AudioSource>();
+        footstepSource.playOnAwake = false;
+        footstepSource.loop = true;
+
+        //一次性音效(起跳、落地)
+        sfxSource = gameObject.AddComponent<AudioSource>();
+        sfxSource.playOnAwake = false;
+        sfxSource.volume = 1f;
 
         //记录站立时的胶囊参数，下蹲时在此基础上修改
         standHeight = characterController.height;
@@ -270,6 +288,44 @@ public class PlayerController : MonoBehaviour
         {
             verticalVelocity = 0f;
         }
+    }
 
+    /// <summary>
+    /// 设置人物移动音效
+    /// </summary>
+    /// <param name="clip">要设置的音频</param>
+    /// <param name="doPlay">播放/暂停</param>
+    /// <param name="pitch">播放倍率</param>
+    public void SetPlayerFootSound(AudioClip clip , bool doPlay , float pitch)
+    {
+        //暂停音频
+        if (!doPlay)
+        {
+            if (footstepSource.isPlaying) footstepSource.Pause();
+            return;
+        }
+
+        if (clip == null) return;
+
+        footstepSource.pitch = pitch;
+        if (footstepSource.clip != clip) footstepSource.clip = clip;//换素材重置播放进度
+
+        //播放音频
+        if (!footstepSource.isPlaying) footstepSource.Play();
+    }
+
+    /// <summary>
+    /// 播放一次性音效（起跳、落地）
+    /// </summary>
+    /// <param name="clip">要播放的音频</param>
+    /// <param name="pitch">播放倍率</param>
+    /// <param name="volume">音量</param>
+    public void PlayPlayersfxSound(AudioClip clip , float pitch = 1f , float volume = 1f)
+    {
+        if (clip == null) return;
+
+        //使用PlayOneShot在独立音源上叠加播放，不打断脚步循环
+        sfxSource.pitch = pitch;
+        sfxSource.PlayOneShot(clip , volume);
     }
 }

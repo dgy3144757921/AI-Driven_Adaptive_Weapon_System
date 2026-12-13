@@ -9,6 +9,7 @@ public class RunState:StateBase
     public override void OnEnter()
     {
         Player.moveSpeed = Player.runSpeed;
+        Player.SetPlayerFootSound(Player.runSound, true , 1.5f);//ÔÚ OnEnter Á¢¿ÌÆð²¥£¬±ÜÃâ×´Ì¬ÇÐ»»ÂýÒ»Ö¡
     }
     public override void OnUpdate()
     {
@@ -38,6 +39,6 @@ public class RunState:StateBase
     }
     public override void OnExit()
     {
-
+        Player.SetPlayerFootSound(Player.runSound, false , 1.5f);
     }
 }

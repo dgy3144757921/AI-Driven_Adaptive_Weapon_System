@@ -9,6 +9,7 @@ public class JumpState : StateBase
     public override void OnEnter()
     {
         Player.verticalVelocity = Mathf.Sqrt(Player.jumpHeight * -2f * Player.gravity);
+        Player.PlayPlayersfxSound(Player.jumpSound);
     }
     public override void OnUpdate()
     {
@@ -24,10 +25,10 @@ public class JumpState : StateBase
             return;
         }
 
-        Player.verticalVelocity += Player.gravity * Time.deltaTime;
-        if (Player.moveDirection.sqrMagnitude > Player.eps)
+        Player.verticalVelocity += Player.gravity * Time.deltaTime;//累加重力
+        if (Player.moveDirection.sqrMagnitude > Player.eps)//如果有输入，当非待机起跳时，空中保持原速度移动直到停止输入
         {
-            if (Player.moveSpeed < Player.eps) Player.moveSpeed = Player.walkSpeed;
+            if (Player.moveSpeed < Player.eps) Player.moveSpeed = Player.walkSpeed;//待机起跳，但空中有输入，以行走速度移动
         }
         else
         {

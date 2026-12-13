@@ -2,13 +2,15 @@ using UnityEngine;
 
 public class FallState : StateBase
 {
+    private float fallStartTime;//本次开始下落的时间
+
     public FallState(PlayerController player) : base(player)
     {
     }
 
     public override void OnEnter()
     {
-        
+        fallStartTime = Time.time;
     }
     public override void OnUpdate()
     {
@@ -30,6 +32,10 @@ public class FallState : StateBase
     }
     public override void OnExit()
     {
-
+        //当滞空时间大于最短滞空时间，播放落地音效
+        if (Time.time - fallStartTime >= Player.landSoundMinAirTime)
+        {
+            Player.PlayPlayersfxSound(Player.landSound);
+        }
     }
 }
