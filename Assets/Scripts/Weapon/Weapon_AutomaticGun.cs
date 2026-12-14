@@ -20,13 +20,16 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
     [Header("枪械属性")]
     [Tooltip("射程")] public float range = 300f;
-    [Tooltip("射速")] public float fireRate;
+    [Tooltip("射击间隔")] public float fireRate = 0.2f;
     [Tooltip("原始射速")] public float originRate;
     [Tooltip("射击偏移")] public float SpreadFactor; 
     [Tooltip("子弹发射的力")] public float bulletForce;
 
-    public float fireTimer;//计时器
+    [Header("射击检测")]
+    [Tooltip("准星射线检测的层，需排除Player层")] public LayerMask aimMask;
+
     public WeaponState state;//状态枚举
+    public bool FireRequested { get; set; }//缓存的轻点开火请求，由FireState消耗
 
     //状态机
     public StateMachine<Weapon_AutomaticGun> StateMachine {  get; private set; }
@@ -36,6 +39,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     private void Awake()
     {
         animator = GetComponent<Animator>();
+        if (aimMask.value == 0) aimMask = ~(1 << LayerMask.NameToLayer("Player"));
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -55,8 +59,9 @@ public class Weapon_AutomaticGun : MonoBehaviour
         {
             state = WeaponState.Reload;
         }
-        else if (Input.GetMouseButton(0))//射击
+        else if (Input.GetMouseButton(0) || FireRequested)//射击
         {
+            if (Input.GetMouseButtonDown(0)) FireRequested = true;//缓存这次点击，冷却中松开也不会丢失
             if (Input.GetMouseButton(1))//开镜射击
             {
                 state = WeaponState.AimShooting;

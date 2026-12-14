@@ -109,6 +109,7 @@ public class PlayerController : MonoBehaviour
 
     private void Awake()
     {
+        gameObject.layer = LayerMask.NameToLayer("Player");//归到Player层，准星射线可通过层遮罩忽略玩家自身
         characterController = GetComponent<CharacterController>();
 
         //脚步音效打开Loop

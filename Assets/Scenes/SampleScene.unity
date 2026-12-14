@@ -506,7 +506,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 545913003}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: PlayerModelRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -698,7 +698,7 @@ GameObject:
   - component: {fileID: 702809857}
   - component: {fileID: 702809856}
   - component: {fileID: 702809861}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1485,7 +1485,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2140608059}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: CameraTarget
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4612,11 +4612,13 @@ MonoBehaviour:
   bulletVFXPoint: {fileID: 1459950437}
   casingBulletSpawnPoint: {fileID: 1359299593}
   range: 300
-  fireRate: 0
+  fireRate: 0.2
   originRate: 0
   SpreadFactor: 0
   bulletForce: 0
-  fireTimer: 0
+  aimMask:
+    serializedVersion: 2
+    m_Bits: 19
   state: 0
 --- !u!137 &1005957971913301152
 SkinnedMeshRenderer:
