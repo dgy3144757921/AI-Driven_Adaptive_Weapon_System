@@ -43,7 +43,7 @@ public class PlayerController : MonoBehaviour
     private float crouchAmount;//蹲姿进度：0 完全站立，1 完全下蹲
 
     //状态机
-    public StateMachine StateMachine {  get; private set; }
+    public StateMachine<PlayerController> StateMachine {  get; private set; }
     public IdleState IdleState { get; private set; }
     public WalkState WalkState { get; private set; }
     public RunState RunState { get; private set; }
@@ -88,7 +88,7 @@ public class PlayerController : MonoBehaviour
     /// <summary>
     /// 落地时按当前水平输入进入的贴地状态
     /// </summary>
-    public StateBase GroundedState
+    public StateBase<PlayerController> GroundedState
     {
         get
         {
@@ -130,7 +130,7 @@ public class PlayerController : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        StateMachine = new StateMachine(this);
+        StateMachine = new StateMachine<PlayerController>(this);
         IdleState = new IdleState(this);
         WalkState = new WalkState(this);
         RunState = new RunState(this);
@@ -138,7 +138,7 @@ public class PlayerController : MonoBehaviour
         JumpState = new JumpState(this);
         FallState = new FallState(this);
 
-        StateMachine.ChangeState(IdleState);
+        StateMachine.ChangeState(IdleState);//设置默认状态为Idle
     }
 
     // Update is called once per frame

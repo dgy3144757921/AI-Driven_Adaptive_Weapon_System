@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class WalkState : StateBase
+public class WalkState : PlayerStateBase
 {
     public WalkState(PlayerController player) : base(player)
     {

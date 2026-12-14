@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class FallState : StateBase
+public class FallState : PlayerStateBase
 {
     private float fallStartTime;//本次开始下落的时间
 

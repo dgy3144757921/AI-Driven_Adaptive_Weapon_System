@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class IdleState : StateBase
+public class IdleState : PlayerStateBase
 {
     public IdleState(PlayerController player) : base(player)
     {

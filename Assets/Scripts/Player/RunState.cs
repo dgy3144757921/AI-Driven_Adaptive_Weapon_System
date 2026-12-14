@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class RunState:StateBase
+public class RunState : PlayerStateBase
 {
     public RunState(PlayerController player) : base(player)
     {

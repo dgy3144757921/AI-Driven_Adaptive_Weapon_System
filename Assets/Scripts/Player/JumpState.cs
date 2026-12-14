@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class JumpState : StateBase
+public class JumpState : PlayerStateBase
 {
     public JumpState(PlayerController player) : base(player)
     {

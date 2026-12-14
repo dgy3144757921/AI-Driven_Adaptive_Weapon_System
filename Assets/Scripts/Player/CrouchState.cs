@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class CrouchState:StateBase
+public class CrouchState : PlayerStateBase
 {
     public CrouchState(PlayerController player) : base(player)
     {
