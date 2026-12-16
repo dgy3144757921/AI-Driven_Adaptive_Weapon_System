@@ -16,8 +16,8 @@ public class CameraController : MonoBehaviour
     private float pitch;
 
     [Header("鼠标灵敏度")] 
-    [Tooltip("水平灵敏度")]public float mouseSensitivityX = 1f;
-    [Tooltip("水平灵敏度")] public float mouseSensitivityY = 1f;
+    [Tooltip("水平灵敏度")]public float mouseSensitivityX = 0.5f;
+    [Tooltip("水平灵敏度")] public float mouseSensitivityY = 0.5f;
 
     [Header("Vertical Rotation Limit")]//垂直旋转限制
     public float minPitch = -70f;

@@ -12,9 +12,15 @@ public class WeaponIdleState : WeaponStateBase
     }
     public override void OnUpdate()
     {
-        if(Weapon.state == WeaponState.Fire)
+        if(Weapon.state == WeaponState.Fire)//ÇÐ»»Îª¿ª»ð×´Ì¬
         {
             Weapon.StateMachine.ChangeState(Weapon.FireState);
+            return;
+        }
+
+        if(Weapon.state == WeaponState.Reload)//ÇÐ»»Îª»»µ¯×´Ì¬
+        {
+            Weapon.StateMachine.ChangeState(Weapon.ReloadState);
             return;
         }
     }

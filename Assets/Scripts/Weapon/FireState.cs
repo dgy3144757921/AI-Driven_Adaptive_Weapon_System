@@ -14,36 +14,47 @@ public class FireState : WeaponStateBase
 
     public override void OnUpdate()
     {
-        if (Weapon.state == WeaponState.Idle)
+        if (Weapon.state == WeaponState.Idle)//切换为待机状态
         {
             Weapon.StateMachine.ChangeState(Weapon.IdleState);
             return;
         }
 
+        if (Weapon.state == WeaponState.Reload)//切换为换弹状态
+        {
+            Weapon.StateMachine.ChangeState(Weapon.ReloadState);
+            return;
+        }
+
         if (Time.time < nextFireTime) return;//射击间隔未到，按住时等到冷却结束再开火
 
+        //播放开火动画
         Weapon.animator.SetTrigger("Fire");
+
+        //播放音效
+        Weapon.audioSource.clip = Weapon.shootSound;
+        Weapon.audioSource.Play();
+
+        //播放特效
+        Weapon.StartCoroutine(Weapon.MuzzleFlashLightOn());//开启枪口火光协程
+        Weapon.muzzlePartic.Emit(1);//发射一个火焰粒子
+        Weapon.sparkPartic.Emit(Random.Range(Weapon.minSparkEmission,Weapon.maxSparkEmission));//发射火星粒子
         
-        Camera aimCamera = Camera.main;
-        if (aimCamera == null) return;
-
-        Ray aimRay = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));//从屏幕中心发射准星射线
-
-        //设置随机弹道（在相机空间内偏移，范围为正负SpreadFactor）
-        Vector3 spreadOffset = aimCamera.transform.TransformDirection(new Vector3(
-            Random.Range(-Weapon.SpreadFactor, Weapon.SpreadFactor),
-            Random.Range(-Weapon.SpreadFactor, Weapon.SpreadFactor), 0f));
-        Vector3 shootDirection = (aimRay.direction + spreadOffset).normalized;
-
-        RaycastHit hit;//保存射线命中对象的信息
-        if (Physics.Raycast(aimRay.origin, shootDirection, out hit, Weapon.range, Weapon.aimMask, QueryTriggerInteraction.Ignore))
+        //射线检测
+        Weapon.Shoot(out RaycastHit hit);
+        if (hit.collider != null)
         {
             Debug.Log("命中了" + hit.transform.name);
         }
 
+        //准星扩散
+        Weapon.ExpandCross(20);
+
+        Weapon.currentBullet--;//子弹数-1
         Weapon.FireRequested = false;//本次点击已消耗
         nextFireTime = Time.time + Weapon.fireRate;//开火后，更新下次开火时间为本次时间加射击间隔
     }
+
 
     public override void OnExit()
     {

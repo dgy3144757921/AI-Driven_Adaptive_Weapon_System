@@ -1,4 +1,7 @@
+using System.Collections;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public enum WeaponState
 {
@@ -12,42 +15,94 @@ public enum WeaponState
 public class Weapon_AutomaticGun : MonoBehaviour
 {
     public Animator animator;
+    public AudioSource audioSource;
+    public PlayerController playerController;
 
     [Header("武器部件位置")]
     [Tooltip("射击位置")] public Transform shootPoint;
     [Tooltip("子弹特效位置")] public Transform bulletVFXPoint;
     [Tooltip("子弹抛壳位置")] public Transform casingBulletSpawnPoint;
 
+    [Header("音频")]
+    [Tooltip("开火音效")] public AudioClip shootSound; 
+    [Tooltip("带消音器开火音效")] public AudioClip silencerShootSound; 
+    [Tooltip("换弹音效")] public AudioClip reloadSoundAmmotLeft;  
+    [Tooltip("空仓换弹音效")] public AudioClip reloadSoundOutOfAmmo; 
+    [Tooltip("瞄准音效")] public AudioClip aimSound; 
+
+
     [Header("枪械属性")]
     [Tooltip("射程")] public float range = 300f;
-    [Tooltip("射击间隔")] public float fireRate = 0.2f;
+    [Tooltip("射击间隔")] public float fireRate = 0.12f;
     [Tooltip("原始射速")] public float originRate;
     [Tooltip("射击偏移")] public float SpreadFactor; 
     [Tooltip("子弹发射的力")] public float bulletForce;
+    [Tooltip("弹夹子弹上限")] public int bulletMag = 30;
+    [Tooltip("当前弹夹剩余子弹")] public int currentBullet;
+    [Tooltip("备弹数量")] public int extraBullet;
+
+    [Header("特效")]
+    [Tooltip("枪口火光")] public Light muzzleflashLight;
+    [Tooltip("火焰粒子特效")] public ParticleSystem muzzlePartic;
+    [Tooltip("火星粒子特效")] public ParticleSystem sparkPartic;
+    public float lightDuration = 0.02f;//灯光持续时间
+    //火光散布区间
+    public int minSparkEmission = 1;
+    public int maxSparkEmission = 7;
 
     [Header("射击检测")]
-    [Tooltip("准星射线检测的层，需排除Player层")] public LayerMask aimMask;
+    [Tooltip("准星射线检测的Layer层")] public LayerMask aimMask;
 
+    [Header("枪械状态")]
     public WeaponState state;//状态枚举
+
+    [Header("UI")]
+    [Tooltip("准星")]public Image[] crossQuarterImgs; 
+    [Tooltip("当前准星扩散")] public float currentExpandedDegree; 
+    [Tooltip("准星扩散过渡速度")] [SerializeField] private float crossExpandSmoothSpeed = 20f;
+    [Tooltip("最大扩散")][SerializeField] private float maxCrossDegree = 60f; 
+    [Tooltip("子弹数量")] public TMP_Text ammoTextUI;
+    [Tooltip("射击模式")] public TMP_Text shootModeTextUI;
+    private Vector3[] crossBasePos;//准星初始位置
+    private static readonly Vector3[] crossDirs = { Vector3.left, Vector3.right, Vector3.up, Vector3.down };//左、右、上、下准星对应方向
+
+
     public bool FireRequested { get; set; }//缓存的轻点开火请求，由FireState消耗
 
     //状态机
     public StateMachine<Weapon_AutomaticGun> StateMachine {  get; private set; }
     public FireState FireState { get; private set; }
     public WeaponIdleState IdleState { get; private set; }
+    public ReloadState ReloadState { get; private set; }
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
+        audioSource = GetComponent<AudioSource>();
+
         if (aimMask.value == 0) aimMask = ~(1 << LayerMask.NameToLayer("Player"));
+
+        currentBullet = bulletMag;
+        extraBullet = bulletMag * 5;
+
+        muzzleflashLight.enabled = false;
+
+        crossBasePos = new Vector3[crossDirs.Length];
+        for (int i = 0; i < crossDirs.Length; i++)
+        {
+            crossBasePos[i] = crossQuarterImgs[i].transform.localPosition;
+        }
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        playerController = GameObject.Find("Player").GetComponent<PlayerController>();
+
         StateMachine = new StateMachine<Weapon_AutomaticGun>(this);
         FireState = new FireState(this);
         IdleState = new WeaponIdleState(this);
+        ReloadState = new ReloadState(this);
 
         StateMachine.ChangeState(IdleState);//设置默认状态为Idle
     }
@@ -55,7 +110,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.R))//换弹优先级最高
+        if (Input.GetKeyDown(KeyCode.R) || currentBullet == 0)//换弹优先级最高
         {
             state = WeaponState.Reload;
         }
@@ -82,5 +137,62 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
         //更新状态机
         StateMachine.Update();
+        UpdateCross();//准星扩散过渡
+    }
+
+
+
+    /// <summary>
+    /// 开火：从屏幕中心发射带散布的射线做命中检测
+    /// hit保存命中对象信息，hit.collider为null表示未命中
+    /// </summary>
+    public void Shoot(out RaycastHit hit)
+    {
+        hit = default;
+        Camera aimCamera = Camera.main;
+
+        Ray aimRay = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));//从屏幕中心发射准星射线
+
+        //设置随机弹道（在相机空间内偏移，范围为正负SpreadFactor）
+        Vector3 spreadOffset = aimCamera.transform.TransformDirection(new Vector3(
+            Random.Range(-SpreadFactor, SpreadFactor),
+            Random.Range(-SpreadFactor, SpreadFactor), 0f));
+        Vector3 shootDirection = (aimRay.direction + spreadOffset).normalized;
+
+        Physics.Raycast(aimRay.origin, shootDirection, out hit, range, aimMask, QueryTriggerInteraction.Ignore);
+    }
+
+    /// <summary>
+    /// 开启枪口火光
+    /// </summary>
+    /// <returns></returns>
+    public IEnumerator MuzzleFlashLightOn()
+    {
+        muzzleflashLight.enabled = true;
+        yield return new WaitForSeconds(lightDuration);//开启灯光后等待持续时间结束关闭灯光
+        muzzleflashLight.enabled = false;
+    }
+
+    /// <summary>
+    /// 准星扩散
+    /// </summary>
+    /// <param name="add">准星扩散程度</param>
+    public void ExpandCross(float add)
+    {
+        currentExpandedDegree = Mathf.Clamp(currentExpandedDegree + add, 0, maxCrossDegree);
+    }
+
+    /// <summary>
+    /// 准星扩散过渡：四根线平滑移向由 currentExpandedDegree 决定的目标位置
+    /// </summary>
+    private void UpdateCross()
+    {
+        float t = 1f - Mathf.Exp(-crossExpandSmoothSpeed * Time.deltaTime);//帧率无关的平滑系数
+        for (int i = 0; i < crossDirs.Length; i++)
+        {
+            Vector3 targetPos = crossBasePos[i] + crossDirs[i] * currentExpandedDegree;
+            crossQuarterImgs[i].transform.localPosition =
+                Vector3.Lerp(crossQuarterImgs[i].transform.localPosition, targetPos, t);
+        }
     }
 }
