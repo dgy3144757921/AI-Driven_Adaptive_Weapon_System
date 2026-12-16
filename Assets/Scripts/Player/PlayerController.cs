@@ -78,13 +78,6 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    [Header("音效")]
-    [Tooltip("行走音效")] public AudioClip walkSound;
-    [Tooltip("奔跑音效")] public AudioClip runSound;
-    [Tooltip("起跳音效")] public AudioClip jumpSound;
-    [Tooltip("落地音效")] public AudioClip landSound;
-    [Tooltip("最短滞空时间：在下落状态里的时间短于该值不播落地音效")] public float landSoundMinAirTime = 0.3f;
-
     /// <summary>
     /// 落地时按当前水平输入进入的贴地状态
     /// </summary>
@@ -106,6 +99,29 @@ public class PlayerController : MonoBehaviour
     /// 蹲姿进度：0 完全站立，1 完全下蹲，表现层用它同步视角
     /// </summary>
     public float CrouchAmount => crouchAmount;
+
+    [Header("音效")]
+    [Tooltip("行走音效")] public AudioClip walkSound;
+    [Tooltip("奔跑音效")] public AudioClip runSound;
+    [Tooltip("起跳音效")] public AudioClip jumpSound;
+    [Tooltip("落地音效")] public AudioClip landSound;
+    [Tooltip("最短滞空时间：在下落状态里的时间短于该值不播落地音效")] public float landSoundMinAirTime = 0.3f;
+
+    [Header("准星控制")]
+    [Tooltip("玩家持有的武器")] public Weapon_AutomaticGun weapon;
+    [Tooltip("行走时增加的扩散")] public float walkSpread = 10f;
+    [Tooltip("奔跑时增加的扩散")] public float runSpread = 20f;
+    [Tooltip("空中时增加的扩散")] public float airSpread = 30f;
+    [Tooltip("完全下蹲时准星缩小量")] public float crouchShrinkAmount = 20f;
+
+    /// <summary>当前移动/空中状态带来的准星扩散偏移</summary>
+    public float MovementSpread { get; private set; }
+
+    /// <summary>由玩家状态设置当前状态的移动扩散偏移</summary>
+    public void SetMovementSpread(float value)
+    {
+        MovementSpread = value;
+    }
 
     private void Awake()
     {
@@ -217,6 +233,13 @@ public class PlayerController : MonoBehaviour
 
         //移动
         Moving(moveDirection , moveSpeed);
+
+        //把玩家状态对准星的修正量推给武器
+        if (weapon != null)
+        {
+            weapon.SetMovementSpread(MovementSpread);//根据移动状态设置准星偏移
+            weapon.SetCrouchShrink(crouchShrinkAmount * crouchAmount);//根据蹲姿进度设置准星偏移
+        }
     }
 
     /// <summary>

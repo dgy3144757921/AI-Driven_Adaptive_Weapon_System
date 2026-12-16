@@ -8,6 +8,7 @@ public class IdleState : PlayerStateBase
 
     public override void OnEnter()
     {
+        Player.SetMovementSpread(0f);//将玩家移动造成的准星扩散归零
         Player.moveSpeed = 0f;
     }
     public override void OnUpdate()

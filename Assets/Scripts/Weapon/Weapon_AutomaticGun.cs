@@ -16,7 +16,6 @@ public class Weapon_AutomaticGun : MonoBehaviour
 {
     public Animator animator;
     public AudioSource audioSource;
-    public PlayerController playerController;
 
     [Header("武器部件位置")]
     [Tooltip("射击位置")] public Transform shootPoint;
@@ -61,11 +60,15 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("当前准星扩散")] public float currentExpandedDegree; 
     [Tooltip("准星扩散过渡速度")] [SerializeField] private float crossExpandSmoothSpeed = 20f;
     [Tooltip("最大扩散")][SerializeField] private float maxCrossDegree = 60f; 
+    [Tooltip("停止射击时的回缩速度（像素/秒）")] public float recoverSpeed = 200f;
+    [Tooltip("换弹时的回缩速度（像素/秒）")] public float reloadRecoverSpeed = 220f;
     [Tooltip("子弹数量")] public TMP_Text ammoTextUI;
     [Tooltip("射击模式")] public TMP_Text shootModeTextUI;
     private Vector3[] crossBasePos;//准星初始位置
-    private static readonly Vector3[] crossDirs = { Vector3.left, Vector3.right, Vector3.up, Vector3.down };//左、右、上、下准星对应方向
-
+    //左、右、上、下 准星线对应方向
+    private static readonly Vector3[] crossDirs = { Vector3.left, Vector3.right, Vector3.up, Vector3.down };
+    private float movementSpread;//玩家移动/空中状态带来的扩散偏移
+    private float crouchShrink;//玩家下蹲带来的准星缩小偏移
 
     public bool FireRequested { get; set; }//缓存的轻点开火请求，由FireState消耗
 
@@ -97,8 +100,6 @@ public class Weapon_AutomaticGun : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        playerController = GameObject.Find("Player").GetComponent<PlayerController>();
-
         StateMachine = new StateMachine<Weapon_AutomaticGun>(this);
         FireState = new FireState(this);
         IdleState = new WeaponIdleState(this);
@@ -173,26 +174,54 @@ public class Weapon_AutomaticGun : MonoBehaviour
         muzzleflashLight.enabled = false;
     }
 
+
     /// <summary>
-    /// 准星扩散
+    /// 设置移动/空中状态带来的扩散偏移（由 PlayerController 调用）
+    /// </summary>
+    public void SetMovementSpread(float value)
+    {
+        movementSpread = Mathf.Max(0f, value);
+    }
+
+    /// <summary>
+    /// 设置下蹲带来的准星缩小偏移（由 PlayerController 调用）
+    /// </summary>
+    public void SetCrouchShrink(float value)
+    {
+        crouchShrink = Mathf.Max(0f, value);
+    }
+
+    /// <summary>
+    /// 计算准星扩散
     /// </summary>
     /// <param name="add">准星扩散程度</param>
     public void ExpandCross(float add)
     {
-        currentExpandedDegree = Mathf.Clamp(currentExpandedDegree + add, 0, maxCrossDegree);
+        currentExpandedDegree = Mathf.Clamp(currentExpandedDegree + add, 0f, maxCrossDegree);//计算当前准星扩散程度
     }
 
     /// <summary>
-    /// 准星扩散过渡：四根线平滑移向由 currentExpandedDegree 决定的目标位置
+    /// 计算准星回缩
+    /// </summary>
+    /// <param name="speed">每秒回缩量</param>
+    public void ShrinkCross(float speed)
+    {
+        currentExpandedDegree = Mathf.MoveTowards(currentExpandedDegree, 0f, speed * Time.deltaTime);//每秒按回缩量对扩散程度进行累减
+    }
+
+    /// <summary>
+    /// 更新准星平滑扩散/回缩
     /// </summary>
     private void UpdateCross()
     {
+        float displayDegree = currentExpandedDegree + movementSpread - crouchShrink;//准星实际变化 = 开火扩散 + 移动扩散 - 下蹲缩小
+
         float t = 1f - Mathf.Exp(-crossExpandSmoothSpeed * Time.deltaTime);//帧率无关的平滑系数
         for (int i = 0; i < crossDirs.Length; i++)
         {
-            Vector3 targetPos = crossBasePos[i] + crossDirs[i] * currentExpandedDegree;
+            Vector3 targetPos = crossBasePos[i] + crossDirs[i] * displayDegree;//求出目标位置
             crossQuarterImgs[i].transform.localPosition =
-                Vector3.Lerp(crossQuarterImgs[i].transform.localPosition, targetPos, t);
+                Vector3.Lerp(crossQuarterImgs[i].transform.localPosition, targetPos, t);//从当前位置到目标位置插值
         }
     }
 }

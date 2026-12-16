@@ -8,6 +8,8 @@ public class RunState : PlayerStateBase
 
     public override void OnEnter()
     {
+        Player.SetMovementSpread(Player.runSpread);//设置准星扩散
+
         Player.moveSpeed = Player.runSpeed;
         Player.SetPlayerFootSound(Player.runSound, true , 1.5f);//在 OnEnter 立刻起播，避免状态切换慢一帧
     }
@@ -39,6 +41,7 @@ public class RunState : PlayerStateBase
     }
     public override void OnExit()
     {
+        Player.SetMovementSpread(0f);//将玩家移动造成的准星扩散归零
         Player.SetPlayerFootSound(Player.runSound, false , 1.5f);
     }
 }

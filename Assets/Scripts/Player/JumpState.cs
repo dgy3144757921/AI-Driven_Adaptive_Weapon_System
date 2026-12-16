@@ -8,6 +8,8 @@ public class JumpState : PlayerStateBase
 
     public override void OnEnter()
     {
+        Player.SetMovementSpread(Player.airSpread);//设置准星扩散
+
         Player.verticalVelocity = Mathf.Sqrt(Player.jumpHeight * -2f * Player.gravity);
         Player.PlayPlayersfxSound(Player.jumpSound);
     }
@@ -37,6 +39,6 @@ public class JumpState : PlayerStateBase
     }
     public override void OnExit()
     {
-        
+        Player.SetMovementSpread(0f);//将玩家移动造成的准星扩散归零
     }
 }

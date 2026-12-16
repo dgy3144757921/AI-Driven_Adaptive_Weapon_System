@@ -10,6 +10,7 @@ public class FallState : PlayerStateBase
 
     public override void OnEnter()
     {
+        Player.SetMovementSpread(Player.airSpread);//设置准星扩散
         fallStartTime = Time.time;
     }
     public override void OnUpdate()
@@ -32,6 +33,7 @@ public class FallState : PlayerStateBase
     }
     public override void OnExit()
     {
+        Player.SetMovementSpread(0f);//将玩家移动造成的准星扩散归零
         //当滞空时间大于最短滞空时间，播放落地音效
         if (Time.time - fallStartTime >= Player.landSoundMinAirTime)
         {

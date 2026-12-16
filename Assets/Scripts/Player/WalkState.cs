@@ -9,6 +9,8 @@ public class WalkState : PlayerStateBase
 
     public override void OnEnter()
     {
+        Player.SetMovementSpread(Player.walkSpread);//设置准星扩散
+
         Player.moveSpeed = Player.walkSpeed;
         Player.SetPlayerFootSound(Player.walkSound, true , 1f);//在 OnEnter 立刻起播，避免状态切换慢一帧
     }
@@ -40,6 +42,7 @@ public class WalkState : PlayerStateBase
     }
     public override void OnExit()
     {
+        Player.SetMovementSpread(0f);//将玩家移动造成的准星扩散归零
         Player.SetPlayerFootSound(Player.walkSound, false , 1f);
     }
 }

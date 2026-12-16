@@ -23,6 +23,9 @@ public class WeaponIdleState : WeaponStateBase
             Weapon.StateMachine.ChangeState(Weapon.ReloadState);
             return;
         }
+
+        //未处于开火状态时，准星持续回缩
+        Weapon.ShrinkCross(Weapon.recoverSpeed);
     }
 
     public override void OnExit()

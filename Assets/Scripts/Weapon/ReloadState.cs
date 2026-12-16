@@ -12,7 +12,7 @@ public class ReloadState : WeaponStateBase
     }
     public override void OnUpdate()
     {
-        
+        Weapon.ShrinkCross(Weapon.reloadRecoverSpeed);//»»µ¯Ê±×¼ÐÇ»ØËõ
     }
     public override void OnExit()
     {
