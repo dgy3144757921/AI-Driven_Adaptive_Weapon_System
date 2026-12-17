@@ -6010,8 +6010,8 @@ MonoBehaviour:
   fireRate: 0.12
   originRate: 0
   SpreadFactor: 0
-  bulletForce: 0
-  bulletMag: 30
+  bulletForce: 100
+  bulletMag: 500
   currentBullet: 0
   extraBullet: 0
   muzzleflashLight: {fileID: 1890158162}
@@ -6020,6 +6020,8 @@ MonoBehaviour:
   lightDuration: 0.02
   minSparkEmission: 1
   maxSparkEmission: 7
+  bulletPrefab: {fileID: 247663900146361927, guid: 598fffaca772ad244ad946c325f8c8da, type: 3}
+  casingPrefab: {fileID: 1309345429585892, guid: 7be59128a5ee3424faf33d7a408c0b2e, type: 3}
   aimMask:
     serializedVersion: 2
     m_Bits: 19

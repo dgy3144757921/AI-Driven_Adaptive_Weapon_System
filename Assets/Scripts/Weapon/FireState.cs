@@ -39,16 +39,22 @@ public class FireState : WeaponStateBase
         Weapon.StartCoroutine(Weapon.MuzzleFlashLightOn());//开启枪口火光协程
         Weapon.muzzlePartic.Emit(1);//发射一个火焰粒子
         Weapon.sparkPartic.Emit(Random.Range(Weapon.minSparkEmission,Weapon.maxSparkEmission));//发射火星粒子
-        
+
+        //准星扩散
+        Weapon.ExpandCross(20);
+
         //射线检测
-        Weapon.Shoot(out RaycastHit hit);
+        Weapon.Shoot(out RaycastHit hit , out Vector3 shootDirection);
+
+        GameObject bullet = Object.Instantiate(Weapon.bulletPrefab, Weapon.shootPoint.position, Quaternion.LookRotation(shootDirection));
+        bullet.GetComponent<Rigidbody>().linearVelocity = shootDirection * Weapon.bulletForce; 
+
         if (hit.collider != null)
         {
             Debug.Log("命中了" + hit.transform.name);
         }
 
-        //准星扩散
-        Weapon.ExpandCross(20);
+
 
         Weapon.currentBullet--;//子弹数-1
         Weapon.FireRequested = false;//本次点击已消耗

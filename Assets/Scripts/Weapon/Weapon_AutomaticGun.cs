@@ -35,7 +35,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("射击间隔")] public float fireRate = 0.12f;
     [Tooltip("原始射速")] public float originRate;
     [Tooltip("射击偏移")] public float SpreadFactor; 
-    [Tooltip("子弹发射的力")] public float bulletForce;
+    [Tooltip("子弹发射的力")] public float bulletForce = 100f;
     [Tooltip("弹夹子弹上限")] public int bulletMag = 30;
     [Tooltip("当前弹夹剩余子弹")] public int currentBullet;
     [Tooltip("备弹数量")] public int extraBullet;
@@ -48,6 +48,10 @@ public class Weapon_AutomaticGun : MonoBehaviour
     //火光散布区间
     public int minSparkEmission = 1;
     public int maxSparkEmission = 7;
+
+    [Header("子弹")]
+    [Tooltip("子弹预制体")] public GameObject bulletPrefab;
+    [Tooltip("子弹壳预制体")] public GameObject casingPrefab;
 
     [Header("射击检测")]
     [Tooltip("准星射线检测的Layer层")] public LayerMask aimMask;
@@ -147,7 +151,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     /// 开火：从屏幕中心发射带散布的射线做命中检测
     /// hit保存命中对象信息，hit.collider为null表示未命中
     /// </summary>
-    public void Shoot(out RaycastHit hit)
+    public void Shoot(out RaycastHit hit , out Vector3 shootDirection)
     {
         hit = default;
         Camera aimCamera = Camera.main;
@@ -158,7 +162,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
         Vector3 spreadOffset = aimCamera.transform.TransformDirection(new Vector3(
             Random.Range(-SpreadFactor, SpreadFactor),
             Random.Range(-SpreadFactor, SpreadFactor), 0f));
-        Vector3 shootDirection = (aimRay.direction + spreadOffset).normalized;
+        shootDirection = (aimRay.direction + spreadOffset).normalized;
 
         Physics.Raycast(aimRay.origin, shootDirection, out hit, range, aimMask, QueryTriggerInteraction.Ignore);
     }
