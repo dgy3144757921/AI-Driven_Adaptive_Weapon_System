@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -52,6 +53,8 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Header("子弹")]
     [Tooltip("子弹预制体")] public GameObject bulletPrefab;
     [Tooltip("子弹壳预制体")] public GameObject casingPrefab;
+    [Tooltip("子弹对象池")] public ObjectPool bulletPool;
+    [Tooltip("子弹壳对象池")] public ObjectPool casingPool;
 
     [Header("射击检测")]
     [Tooltip("准星射线检测的Layer层")] public LayerMask aimMask;
@@ -147,22 +150,46 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
 
 
+
     /// <summary>
-    /// 开火：从屏幕中心发射带散布的射线做命中检测
-    /// hit保存命中对象信息，hit.collider为null表示未命中
+    /// 获取当前准星内部空隙半径，即四条准星线内边缘到屏幕中心的距离（UI像素），用来计算弹道偏移
     /// </summary>
+    private float GetCurrentSpreadPixels()
+    {
+        float displayDegree = currentExpandedDegree + movementSpread - crouchShrink;//准星实际变化 = 开火扩散 + 移动扩散 - 下蹲缩小
+        if (crossQuarterImgs == null || crossQuarterImgs.Length == 0 || crossQuarterImgs[0] == null)
+        {
+            return Mathf.Max(0f, displayDegree);
+        }
+
+        //准星线外边缘到屏幕中心的距离就是 displayDegree，扩散半径取这个范围
+        float gap = Mathf.Max(0f, displayDegree);
+        float canvasScale = crossQuarterImgs[0].canvas != null ? crossQuarterImgs[0].canvas.scaleFactor : 1f;//Canvas缩放大小
+        return gap * canvasScale;
+    }
+
+    /// <summary>
+    ///开火：从屏幕中心发射带散布的射线做命中检测
+    /// </summary>
+    /// <param name="hit">hit保存命中对象信息，hit.collider为null表示未命中</param>
+    /// <param name="shootDirection">射线发射方向</param>
     public void Shoot(out RaycastHit hit , out Vector3 shootDirection)
     {
         hit = default;
         Camera aimCamera = Camera.main;
 
-        Ray aimRay = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));//从屏幕中心发射准星射线
+        //在准星空隙范围内随机取一个屏幕点，让子弹落点始终落在准星范围内
+        float spreadPixels = GetCurrentSpreadPixels();
+        float angle = Random.value * Mathf.PI * 2f;//Random.value取[0, 1)的随机数，乘2π，得到[0, 2π)的随机角度，也就是随机选一个方向
+        float radius = Mathf.Sqrt(Random.value) * spreadPixels;//Random.value 取[0, 1) 的随机数，乘上spreadPixels决定离准星中心多远，开平方Sqrt是为了让随机点在圆内按面积均匀分布（半径越小的地方概率按面积比例缩小，落点不会全挤在中心）
+        Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
 
-        //设置随机弹道（在相机空间内偏移，范围为正负SpreadFactor）
-        Vector3 spreadOffset = aimCamera.transform.TransformDirection(new Vector3(
-            Random.Range(-SpreadFactor, SpreadFactor),
-            Random.Range(-SpreadFactor, SpreadFactor), 0f));
-        shootDirection = (aimRay.direction + spreadOffset).normalized;
+        Vector3 viewportPoint = new Vector3(
+            0.5f + offset.x / aimCamera.pixelWidth,
+            0.5f + offset.y / aimCamera.pixelHeight,
+            0f);
+        Ray aimRay = aimCamera.ViewportPointToRay(viewportPoint);
+        shootDirection = aimRay.direction;
 
         Physics.Raycast(aimRay.origin, shootDirection, out hit, range, aimMask, QueryTriggerInteraction.Ignore);
     }

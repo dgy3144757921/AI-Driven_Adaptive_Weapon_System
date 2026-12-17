@@ -46,15 +46,24 @@ public class FireState : WeaponStateBase
         //射线检测
         Weapon.Shoot(out RaycastHit hit , out Vector3 shootDirection);
 
-        GameObject bullet = Object.Instantiate(Weapon.bulletPrefab, Weapon.shootPoint.position, Quaternion.LookRotation(shootDirection));
-        bullet.GetComponent<Rigidbody>().linearVelocity = shootDirection * Weapon.bulletForce; 
+        //子弹从枪口出发，瞄准准星射线上的命中点，避免枪口偏移导致弹着点固定偏离准星
+        Vector3 spawnPos = Weapon.shootPoint.position;//子弹生成点
+        Vector3 targetPos = hit.collider != null ? hit.point : spawnPos + shootDirection * Weapon.range;//射线命中点
+        Vector3 bulletDirection = (targetPos - spawnPos).normalized;//计算从子弹生成点到射线命中点的子弹飞行方向
+
+        //从对象池取出子弹并按照飞行方向施加力
+        GameObject bullet = Weapon.bulletPool.Get(spawnPos, Quaternion.LookRotation(bulletDirection));
+        Rigidbody bulletRigidbody = bullet.GetComponent<Rigidbody>();
+        bulletRigidbody.useGravity = false;//将子弹设为不受重力
+        bulletRigidbody.linearDamping = 0f;//将子弹所受空气阻力设为零，避免干扰计算出的弹道
+        bulletRigidbody.linearVelocity = bulletDirection * Weapon.bulletForce;
+        //从对象池取出子弹壳
+        GameObject casing = Weapon.casingPool.Get(Weapon.casingBulletSpawnPoint.position);
 
         if (hit.collider != null)
         {
             Debug.Log("命中了" + hit.transform.name);
         }
-
-
 
         Weapon.currentBullet--;//子弹数-1
         Weapon.FireRequested = false;//本次点击已消耗
