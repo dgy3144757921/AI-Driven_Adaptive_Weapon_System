@@ -26,10 +26,13 @@ public class FireState : WeaponStateBase
             return;
         }
 
+        //取出枪的动画未播放完毕，禁止射击
+        if (Weapon.animator.GetCurrentAnimatorStateInfo(0).IsName("take_out_weapon")) return;
+
         if (Time.time < nextFireTime) return;//射击间隔未到，按住时等到冷却结束再开火
 
-        //播放开火动画
-        Weapon.animator.SetTrigger("Fire");
+        //交叉淡入播放开火动画
+        Weapon.animator.CrossFadeInFixedTime(Weapon.fireHash, 0.1f);
 
         //播放音效
         Weapon.audioSource.clip = Weapon.shootSound;
@@ -68,6 +71,7 @@ public class FireState : WeaponStateBase
         Weapon.currentBullet--;//子弹数-1
         Weapon.FireRequested = false;//本次点击已消耗
         nextFireTime = Time.time + Weapon.fireRate;//开火后，更新下次开火时间为本次时间加射击间隔
+        Weapon.UpdateAmmoUI();//更新子弹UI
     }
 
 

@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using Newtonsoft.Json.Linq;
 using System.Collections;
 using TMPro;
@@ -19,7 +20,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     public AudioSource audioSource;
 
     [Header("武器部件位置")]
-    [Tooltip("射击位置")] public Transform shootPoint;
+    [Tooltip("子弹发射位置")] public Transform shootPoint;
     [Tooltip("子弹特效位置")] public Transform bulletVFXPoint;
     [Tooltip("子弹抛壳位置")] public Transform casingBulletSpawnPoint;
 
@@ -28,8 +29,10 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("带消音器开火音效")] public AudioClip silencerShootSound; 
     [Tooltip("换弹音效")] public AudioClip reloadSoundAmmotLeft;  
     [Tooltip("空仓换弹音效")] public AudioClip reloadSoundOutOfAmmo; 
-    [Tooltip("瞄准音效")] public AudioClip aimSound; 
+    [Tooltip("瞄准音效")] public AudioClip aimSound;
 
+    [Header("动画状态ID")]//把动画状态名字字符串转为哈希值，避免每次调用时重复传字符串增加开销
+    [Tooltip("开火动画")] public int fireHash;
 
     [Header("枪械属性")]
     [Tooltip("射程")] public float range = 300f;
@@ -90,18 +93,24 @@ public class Weapon_AutomaticGun : MonoBehaviour
         animator = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
 
+        //射线检测层兜底排除Player层
         if (aimMask.value == 0) aimMask = ~(1 << LayerMask.NameToLayer("Player"));
 
+        //初始化子弹数量
         currentBullet = bulletMag;
         extraBullet = bulletMag * 5;
 
+        //默认关闭枪口火光
         muzzleflashLight.enabled = false;
 
+        //初始化准心基线位置
         crossBasePos = new Vector3[crossDirs.Length];
         for (int i = 0; i < crossDirs.Length; i++)
         {
             crossBasePos[i] = crossQuarterImgs[i].transform.localPosition;
         }
+
+        fireHash = Animator.StringToHash("fire");
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -113,6 +122,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
         ReloadState = new ReloadState(this);
 
         StateMachine.ChangeState(IdleState);//设置默认状态为Idle
+        UpdateAmmoUI();//更新子弹UI
     }
 
     // Update is called once per frame
@@ -143,8 +153,8 @@ public class Weapon_AutomaticGun : MonoBehaviour
             state = WeaponState.Idle;
         }
 
-        //更新状态机
-        StateMachine.Update();
+        StateMachine.Update();//更新状态机
+
         UpdateCross();//准星扩散过渡
     }
 
@@ -254,5 +264,35 @@ public class Weapon_AutomaticGun : MonoBehaviour
             crossQuarterImgs[i].transform.localPosition =
                 Vector3.Lerp(crossQuarterImgs[i].transform.localPosition, targetPos, t);//从当前位置到目标位置插值
         }
+    }
+
+    /// <summary>
+    /// 更新子弹UI
+    /// </summary>
+    public void UpdateAmmoUI()
+    {
+        ammoTextUI.text = currentBullet + "/" + extraBullet;
+    }
+
+    /// <summary>
+    /// 换子弹
+    /// </summary>
+    public void Reload()
+    {
+        if (extraBullet <= 0 || currentBullet >= bulletMag) return;
+
+        int needBullet = bulletMag - currentBullet;
+        if (extraBullet >= needBullet)
+        {
+            currentBullet = bulletMag;
+            extraBullet -= needBullet;
+        }
+        else
+        {
+            currentBullet += extraBullet;
+            extraBullet = 0;
+        }
+
+        UpdateAmmoUI();//更新子弹UI
     }
 }

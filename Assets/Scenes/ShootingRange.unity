@@ -6103,7 +6103,7 @@ MonoBehaviour:
   originRate: 0
   SpreadFactor: 0
   bulletForce: 100
-  bulletMag: 500
+  bulletMag: 30
   currentBullet: 0
   extraBullet: 0
   muzzleflashLight: {fileID: 1890158162}
