@@ -11,7 +11,14 @@ public enum WeaponState
     Fire,
     Reload,
     Aim,
-    AimShooting
+    AimShooting,
+    Inspect
+}
+
+public enum ShootMode
+{
+    Auto,
+    Semi
 }
 
 public class Weapon_AutomaticGun : MonoBehaviour
@@ -34,10 +41,17 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Header("动画状态ID")]//把动画状态名字字符串转为哈希值，避免每次调用时重复传字符串增加开销
     [Tooltip("开火动画")] public int fireHash;
 
+    [Header("键位设置")]
+    [Tooltip("换弹")] public KeyCode reloadInput = KeyCode.R;
+    [Tooltip("切换射击模式")] public KeyCode changeShootModeInput = KeyCode.B;
+    [Tooltip("检视武器")] public KeyCode inspectInput = KeyCode.Y;
+
     [Header("枪械属性")]
+    [Tooltip("武器类型")] public bool IS_AUTORIFLE;//是否是全自动武器
     [Tooltip("射程")] public float range = 300f;
     [Tooltip("射击间隔")] public float fireRate = 0.12f;
-    [Tooltip("原始射速")] public float originRate;
+    [Tooltip("初始射击间隔")] public float originRate = 0.12f;
+    [Tooltip("半自动射击间隔")] public float semiRate = 0.2f;
     [Tooltip("射击偏移")] public float SpreadFactor; 
     [Tooltip("子弹发射的力")] public float bulletForce = 100f;
     [Tooltip("弹夹子弹上限")] public int bulletMag = 30;
@@ -63,7 +77,13 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("准星射线检测的Layer层")] public LayerMask aimMask;
 
     [Header("枪械状态")]
-    public WeaponState state;//状态枚举
+    [Tooltip("状态枚举")]public WeaponState state;
+    [Tooltip("射击模式")]public ShootMode shootMode;
+    private string shootModeName;
+
+    
+    //将检测开火输入设为只读属性，Update时，每帧都会重新Get一次ShootInput，实现每帧判断是否输入
+    private bool ShootInput => shootMode == ShootMode.Auto ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0);//根据当前射击模式读取开火输入：全自动按住连发，半自动按下单发
 
     [Header("UI")]
     [Tooltip("准星")]public Image[] crossQuarterImgs; 
@@ -93,6 +113,8 @@ public class Weapon_AutomaticGun : MonoBehaviour
         animator = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
 
+        fireHash = Animator.StringToHash("fire");
+
         //射线检测层兜底排除Player层
         if (aimMask.value == 0) aimMask = ~(1 << LayerMask.NameToLayer("Player"));
 
@@ -110,7 +132,19 @@ public class Weapon_AutomaticGun : MonoBehaviour
             crossBasePos[i] = crossQuarterImgs[i].transform.localPosition;
         }
 
-        fireHash = Animator.StringToHash("fire");
+        //根据武器类型初始化射击模式
+        if (IS_AUTORIFLE)
+        {
+            shootMode = ShootMode.Auto;
+            shootModeName = "全自动";
+            fireRate = originRate;
+        }
+        else
+        {
+            shootMode = ShootMode.Semi;
+            shootModeName = "半自动";
+            fireRate = semiRate;
+        }
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -122,17 +156,31 @@ public class Weapon_AutomaticGun : MonoBehaviour
         ReloadState = new ReloadState(this);
 
         StateMachine.ChangeState(IdleState);//设置默认状态为Idle
-        UpdateAmmoUI();//更新子弹UI
+        UpdateAmmoUI();//更新UI
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.R) || currentBullet == 0)//换弹优先级最高
+        //射击模式判断
+        if (IS_AUTORIFLE)
+        {
+            if (Input.GetKeyDown(changeShootModeInput))
+            {
+                shootMode = shootMode == ShootMode.Auto ? ShootMode.Semi : ShootMode.Auto;//根据当前模式自动切换为另一种
+                shootModeName = shootMode == ShootMode.Auto ? "全自动" : "半自动";//根据当前模式匹配中文名
+                fireRate = shootMode == ShootMode.Auto ? originRate : semiRate;//根据当前模式匹配射速
+
+                UpdateAmmoUI();//更新UI
+            }
+        }
+
+        //状态判断
+        if (Input.GetKeyDown(reloadInput) || currentBullet == 0)//换弹优先级最高
         {
             state = WeaponState.Reload;
         }
-        else if (Input.GetMouseButton(0) || FireRequested)//射击
+        else if (ShootInput || FireRequested)//射击
         {
             if (Input.GetMouseButtonDown(0)) FireRequested = true;//缓存这次点击，冷却中松开也不会丢失
             if (Input.GetMouseButton(1))//开镜射击
@@ -267,11 +315,12 @@ public class Weapon_AutomaticGun : MonoBehaviour
     }
 
     /// <summary>
-    /// 更新子弹UI
+    /// 更新子弹和射击模式UI
     /// </summary>
     public void UpdateAmmoUI()
     {
         ammoTextUI.text = currentBullet + "/" + extraBullet;
+        shootModeTextUI.text = shootModeName;
     }
 
     /// <summary>
