@@ -26,8 +26,6 @@ public class FireState : WeaponStateBase
             return;
         }
 
-        //取出枪的动画未播放完毕，禁止射击
-        if (Weapon.animator.GetCurrentAnimatorStateInfo(0).IsName("take_out_weapon")) return;
 
         if (Time.time < nextFireTime) return;//射击间隔未到，按住时等到冷却结束再开火
 

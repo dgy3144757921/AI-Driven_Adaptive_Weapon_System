@@ -39,7 +39,10 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("瞄准音效")] public AudioClip aimSound;
 
     [Header("动画状态ID")]//把动画状态名字字符串转为哈希值，避免每次调用时重复传字符串增加开销
+    [Tooltip("切枪动画")] public int takeOutHash;
     [Tooltip("开火动画")] public int fireHash;
+    [Tooltip("换弹动画")] public int reloadAmmoLeftHash;
+    [Tooltip("空仓换弹动画")] public int reloadOutOfAmmoHash;
 
     [Header("键位设置")]
     [Tooltip("换弹")] public KeyCode reloadInput = KeyCode.R;
@@ -79,8 +82,8 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Header("枪械状态")]
     [Tooltip("状态枚举")]public WeaponState state;
     [Tooltip("射击模式")]public ShootMode shootMode;
-    private string shootModeName;
-
+    private string shootModeName;//射击模式对应中文名称
+    public bool onReloadFinished = false;//判断换弹动画是否播放完毕的标记位
     
     //将检测开火输入设为只读属性，Update时，每帧都会重新Get一次ShootInput，实现每帧判断是否输入
     private bool ShootInput => shootMode == ShootMode.Auto ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0);//根据当前射击模式读取开火输入：全自动按住连发，半自动按下单发
@@ -113,7 +116,11 @@ public class Weapon_AutomaticGun : MonoBehaviour
         animator = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
 
+        //初始化动画状态ID
+        takeOutHash = Animator.StringToHash("take_out_weapon");
         fireHash = Animator.StringToHash("fire");
+        reloadAmmoLeftHash = Animator.StringToHash("reload_ammo_left");
+        reloadOutOfAmmoHash = Animator.StringToHash("reload_out_of_ammo");
 
         //射线检测层兜底排除Player层
         if (aimMask.value == 0) aimMask = ~(1 << LayerMask.NameToLayer("Player"));
@@ -176,11 +183,20 @@ public class Weapon_AutomaticGun : MonoBehaviour
         }
 
         //状态判断
-        if (Input.GetKeyDown(reloadInput) || currentBullet == 0)//换弹优先级最高
+        if (animator.GetCurrentAnimatorStateInfo(0).shortNameHash == takeOutHash)//切枪动画未播放完毕时锁定状态，任何状态都不能打断
+        {
+            state = WeaponState.Idle;
+        }
+        else if (StateMachine.CurrentState == ReloadState)//换弹期间锁定状态，不响应开火/瞄准等输入
         {
             state = WeaponState.Reload;
         }
-        else if (ShootInput || FireRequested)//射击
+        else if (extraBullet > 0 && currentBullet < bulletMag &&
+            (Input.GetKeyDown(reloadInput) || currentBullet == 0))//换弹输入优先级最高
+        {
+            state = WeaponState.Reload;
+        }
+        else if (currentBullet > 0 && (ShootInput || FireRequested))//射击
         {
             if (Input.GetMouseButtonDown(0)) FireRequested = true;//缓存这次点击，冷却中松开也不会丢失
             if (Input.GetMouseButton(1))//开镜射击
@@ -324,7 +340,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     }
 
     /// <summary>
-    /// 换子弹
+    /// 换子弹(由动画事件调用）
     /// </summary>
     public void Reload()
     {
@@ -342,6 +358,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
             extraBullet = 0;
         }
 
+        onReloadFinished = true;//更新动画播放完毕标记位为true
         UpdateAmmoUI();//更新子弹UI
     }
 }
