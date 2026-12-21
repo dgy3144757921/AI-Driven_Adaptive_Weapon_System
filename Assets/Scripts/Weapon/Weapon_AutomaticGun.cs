@@ -11,7 +11,7 @@ public enum WeaponState
     Fire,
     Reload,
     Aim,
-    AimShooting,
+    AimFire,
     Inspect
 }
 
@@ -30,6 +30,8 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("子弹发射位置")] public Transform shootPoint;
     [Tooltip("子弹特效位置")] public Transform bulletVFXPoint;
     [Tooltip("子弹抛壳位置")] public Transform casingBulletSpawnPoint;
+    [Tooltip("枪械默认位置")] public Vector3 defaultPosition;
+    [Tooltip("枪械瞄准位置")] public Vector3 aimingPosition = new Vector3(0, -0.1f , 0);
 
     [Header("音频")]
     [Tooltip("开火音效")] public AudioClip shootSound; 
@@ -43,6 +45,14 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("开火动画")] public int fireHash;
     [Tooltip("换弹动画")] public int reloadAmmoLeftHash;
     [Tooltip("空仓换弹动画")] public int reloadOutOfAmmoHash;
+    [Tooltip("检视动画")] public int inspectHash;
+    [Tooltip("检视动画Trigger值")] public int inspectTriggerHash;
+    [Tooltip("行走动画Bool值")] public int walkBoolHash;
+    [Tooltip("奔跑动画Bool值")] public int runBoolHash;
+    [Tooltip("进入瞄准动画")] public int aimInHash;
+    [Tooltip("退出瞄准动画")] public int aimOutHash;
+    [Tooltip("瞄准射击动画")] public int aimFireHash;
+    [Tooltip("瞄准Bool值")] public int aimBoolHash;
 
     [Header("键位设置")]
     [Tooltip("换弹")] public KeyCode reloadInput = KeyCode.R;
@@ -53,9 +63,10 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("武器类型")] public bool IS_AUTORIFLE;//是否是全自动武器
     [Tooltip("射程")] public float range = 300f;
     [Tooltip("射击间隔")] public float fireRate = 0.12f;
+    [Tooltip("下一次允许开火的时间（腰射与瞄准开火共用）")] public float nextFireTime;
     [Tooltip("初始射击间隔")] public float originRate = 0.12f;
     [Tooltip("半自动射击间隔")] public float semiRate = 0.2f;
-    [Tooltip("射击偏移")] public float SpreadFactor; 
+    [Tooltip("瞄准时的射击误差")] public float aimingSpreadFactor = 0.01f; 
     [Tooltip("子弹发射的力")] public float bulletForce = 100f;
     [Tooltip("弹夹子弹上限")] public int bulletMag = 30;
     [Tooltip("当前弹夹剩余子弹")] public int currentBullet;
@@ -81,6 +92,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
     [Header("枪械状态")]
     [Tooltip("状态枚举")]public WeaponState state;
+    [Tooltip("是否处于瞄准状态（右键切换）")] public bool isAiming;
     [Tooltip("射击模式")]public ShootMode shootMode;
     private string shootModeName;//射击模式对应中文名称
     public bool onReloadFinished = false;//判断换弹动画是否播放完毕的标记位
@@ -110,6 +122,9 @@ public class Weapon_AutomaticGun : MonoBehaviour
     public FireState FireState { get; private set; }
     public WeaponIdleState IdleState { get; private set; }
     public ReloadState ReloadState { get; private set; }
+    public InspectState InspectState { get; private set; }
+    public AimState AimState { get; private set; } 
+    public AimFireState AimFireState { get; private set; }
 
     private void Awake()
     {
@@ -121,6 +136,14 @@ public class Weapon_AutomaticGun : MonoBehaviour
         fireHash = Animator.StringToHash("fire");
         reloadAmmoLeftHash = Animator.StringToHash("reload_ammo_left");
         reloadOutOfAmmoHash = Animator.StringToHash("reload_out_of_ammo");
+        inspectHash = Animator.StringToHash("inspect_weapon");
+        inspectTriggerHash = Animator.StringToHash("Inspect");
+        walkBoolHash = Animator.StringToHash("Walk");
+        runBoolHash = Animator.StringToHash("Run");
+        aimInHash = Animator.StringToHash("aim_in");
+        aimOutHash = Animator.StringToHash("aim_out");
+        aimFireHash = Animator.StringToHash("aim_fire");
+        aimBoolHash = Animator.StringToHash("Aim");
 
         //射线检测层兜底排除Player层
         if (aimMask.value == 0) aimMask = ~(1 << LayerMask.NameToLayer("Player"));
@@ -152,6 +175,9 @@ public class Weapon_AutomaticGun : MonoBehaviour
             shootModeName = "半自动";
             fireRate = semiRate;
         }
+
+        //获取枪械初始位置
+        defaultPosition = transform.localPosition;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -161,6 +187,9 @@ public class Weapon_AutomaticGun : MonoBehaviour
         FireState = new FireState(this);
         IdleState = new WeaponIdleState(this);
         ReloadState = new ReloadState(this);
+        InspectState = new InspectState(this);
+        AimState = new AimState(this);
+        AimFireState = new AimFireState(this);
 
         StateMachine.ChangeState(IdleState);//设置默认状态为Idle
         UpdateAmmoUI();//更新UI
@@ -182,6 +211,14 @@ public class Weapon_AutomaticGun : MonoBehaviour
             }
         }
 
+        //切枪/换弹动画锁定期间忽略右键，其他时间右键切换瞄准，瞄准中再次点击右键退出瞄准
+        bool aimInputLocked = animator.GetCurrentAnimatorStateInfo(0).shortNameHash == takeOutHash ||
+                              StateMachine.CurrentState == ReloadState;
+        if (!aimInputLocked && Input.GetMouseButtonDown(1))
+        {
+            isAiming = !isAiming;
+        }
+
         //状态判断
         if (animator.GetCurrentAnimatorStateInfo(0).shortNameHash == takeOutHash)//切枪动画未播放完毕时锁定状态，任何状态都不能打断
         {
@@ -199,18 +236,22 @@ public class Weapon_AutomaticGun : MonoBehaviour
         else if (currentBullet > 0 && (ShootInput || FireRequested))//射击
         {
             if (Input.GetMouseButtonDown(0)) FireRequested = true;//缓存这次点击，冷却中松开也不会丢失
-            if (Input.GetMouseButton(1))//开镜射击
+            if (isAiming)//开镜射击
             {
-                state = WeaponState.AimShooting;
+                state = WeaponState.AimFire;
             }
             else
             {
                 state = WeaponState.Fire;//腰射
             }
         }
-        else if (Input.GetMouseButton(1))//开镜
+        else if (isAiming)//开镜
         {
             state = WeaponState.Aim;
+        }
+        else if (Input.GetKeyDown(inspectInput) || StateMachine.CurrentState == InspectState)//检视(检视动画期间锁定，避免被Idle覆盖，但可以被射击、换弹、瞄准打断）
+        {
+            state = WeaponState.Inspect;
         }
         else
         {
@@ -222,15 +263,15 @@ public class Weapon_AutomaticGun : MonoBehaviour
         UpdateCross();//准星扩散过渡
     }
 
-
-
-
     /// <summary>
     /// 获取当前准星内部空隙半径，即四条准星线内边缘到屏幕中心的距离（UI像素），用来计算弹道偏移
     /// </summary>
     private float GetCurrentSpreadPixels()
     {
-        float displayDegree = currentExpandedDegree + movementSpread - crouchShrink;//准星实际变化 = 开火扩散 + 移动扩散 - 下蹲缩小
+        //瞄准射击时弹道偏移按瞄准误差设置
+        float displayDegree = state == WeaponState.AimFire
+            ? aimingSpreadFactor
+            : currentExpandedDegree + movementSpread - crouchShrink;//准星实际变化 = 开火扩散 + 移动扩散 - 下蹲缩小
         if (crossQuarterImgs == null || crossQuarterImgs.Length == 0 || crossQuarterImgs[0] == null)
         {
             return Mathf.Max(0f, displayDegree);
@@ -319,11 +360,14 @@ public class Weapon_AutomaticGun : MonoBehaviour
     /// </summary>
     private void UpdateCross()
     {
+        //瞄准/瞄准射击时隐藏四条准星线，只保留中心点
+        bool hideCrossLines = state == WeaponState.Aim || state == WeaponState.AimFire;
         float displayDegree = currentExpandedDegree + movementSpread - crouchShrink;//准星实际变化 = 开火扩散 + 移动扩散 - 下蹲缩小
 
         float t = 1f - Mathf.Exp(-crossExpandSmoothSpeed * Time.deltaTime);//帧率无关的平滑系数
         for (int i = 0; i < crossDirs.Length; i++)
         {
+            crossQuarterImgs[i].enabled = !hideCrossLines;
             Vector3 targetPos = crossBasePos[i] + crossDirs[i] * displayDegree;//求出目标位置
             crossQuarterImgs[i].transform.localPosition =
                 Vector3.Lerp(crossQuarterImgs[i].transform.localPosition, targetPos, t);//从当前位置到目标位置插值
@@ -360,5 +404,14 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
         onReloadFinished = true;//更新动画播放完毕标记位为true
         UpdateAmmoUI();//更新子弹UI
+    }
+
+    /// <summary>
+    /// 进入瞄准时的行为，交由动画事件调用
+    /// </summary>
+    public void OnAimIn()
+    {
+        audioSource.clip = aimSound;
+        audioSource.Play();
     }
 }

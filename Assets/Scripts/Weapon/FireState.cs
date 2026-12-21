@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class FireState : WeaponStateBase
 {
-    private float nextFireTime;//下一次允许开火的时间
     public FireState(Weapon_AutomaticGun weapon) : base(weapon)
     {
     }
@@ -13,21 +12,38 @@ public class FireState : WeaponStateBase
     }
 
     public override void OnUpdate()
-    {
-        if (Weapon.state == WeaponState.Idle)//切换为待机状态
-        {
-            Weapon.StateMachine.ChangeState(Weapon.IdleState);
-            return;
-        }
-
+    {    
         if (Weapon.state == WeaponState.Reload)//切换为换弹状态
         {
             Weapon.StateMachine.ChangeState(Weapon.ReloadState);
             return;
         }
 
+        if (Weapon.state == WeaponState.AimFire) //切换瞄准开火
+        {
+            Weapon.StateMachine.ChangeState(Weapon.AimFireState);
+            return;
+        }
 
-        if (Time.time < nextFireTime) return;//射击间隔未到，按住时等到冷却结束再开火
+        if (Weapon.state == WeaponState.Aim) //切换瞄准
+        {
+            Weapon.StateMachine.ChangeState(Weapon.AimState);
+            return;
+        }
+
+        if (Weapon.state == WeaponState.Inspect) //切换检视
+        {
+            Weapon.StateMachine.ChangeState(Weapon.InspectState);
+            return;
+        }
+
+        if (Weapon.state == WeaponState.Idle)//切换为待机状态
+        {
+            Weapon.StateMachine.ChangeState(Weapon.IdleState);
+            return;
+        }
+
+        if (Time.time < Weapon.nextFireTime) return;//射击间隔未到，按住时等到冷却结束再开火
 
         //交叉淡入播放开火动画
         Weapon.animator.CrossFadeInFixedTime(Weapon.fireHash, 0.1f);
@@ -68,7 +84,7 @@ public class FireState : WeaponStateBase
 
         Weapon.currentBullet--;//子弹数-1
         Weapon.FireRequested = false;//本次点击已消耗
-        nextFireTime = Time.time + Weapon.fireRate;//开火后，更新下次开火时间为本次时间加射击间隔
+        Weapon.nextFireTime = Time.time + Weapon.fireRate;//开火后，更新下次开火时间为本次时间加射击间隔
         Weapon.UpdateAmmoUI();//更新子弹UI
     }
 

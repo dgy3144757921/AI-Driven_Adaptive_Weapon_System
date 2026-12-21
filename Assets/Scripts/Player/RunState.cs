@@ -8,6 +8,7 @@ public class RunState : PlayerStateBase
 
     public override void OnEnter()
     {
+        Player.weapon.animator.SetBool(Player.weapon.runBoolHash, true);//播放武器动画
         Player.SetMovementSpread(Player.runSpread);//设置准星扩散
 
         Player.moveSpeed = Player.runSpeed;
@@ -41,6 +42,7 @@ public class RunState : PlayerStateBase
     }
     public override void OnExit()
     {
+        Player.weapon.animator.SetBool(Player.weapon.runBoolHash, false);//停止武器动画
         Player.SetMovementSpread(0f);//将玩家移动造成的准星扩散归零
         Player.SetPlayerFootSound(Player.runSound, false , 1.5f);
     }

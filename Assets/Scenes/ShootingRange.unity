@@ -6440,21 +6440,35 @@ MonoBehaviour:
   shootPoint: {fileID: 1299946263}
   bulletVFXPoint: {fileID: 1459950437}
   casingBulletSpawnPoint: {fileID: 1359299593}
+  defaultPosition: {x: 0, y: 0, z: 0}
+  aimingPosition: {x: 0, y: -0.1, z: 0}
   shootSound: {fileID: 8300000, guid: 38b450e2adcb6f542acc8c1d423bd8dc, type: 3}
   silencerShootSound: {fileID: 8300000, guid: f9ce3352943c16244a2e1504722c93c6, type: 3}
   reloadSoundAmmotLeft: {fileID: 8300000, guid: f7ce534a0633b9847910ba117e2245d1, type: 3}
   reloadSoundOutOfAmmo: {fileID: 8300000, guid: 5b907074256e36d41b92e89fb0790633, type: 3}
   aimSound: {fileID: 8300000, guid: acaebc89b98b82142bd2b24edb6081e4, type: 3}
+  takeOutHash: 0
   fireHash: 0
+  reloadAmmoLeftHash: 0
+  reloadOutOfAmmoHash: 0
+  inspectHash: 0
+  inspectTriggerHash: 0
+  walkBoolHash: 0
+  runBoolHash: 0
+  aimInHash: 0
+  aimOutHash: 0
+  aimFireHash: 0
+  aimBoolHash: 0
   reloadInput: 114
   changeShootModeInput: 98
   inspectInput: 121
   IS_AUTORIFLE: 1
   range: 300
   fireRate: 0.12
+  nextFireTime: 0
   originRate: 0.12
   semiRate: 0.2
-  SpreadFactor: 0
+  aimingSpreadFactor: 0.02
   bulletForce: 100
   bulletMag: 30
   currentBullet: 0
@@ -6473,7 +6487,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 19
   state: 0
+  isAiming: 0
   shootMode: 0
+  onReloadFinished: 0
   crossQuarterImgs:
   - {fileID: 1857967847}
   - {fileID: 1904734070}
