@@ -2,6 +2,7 @@ using JetBrains.Annotations;
 using Newtonsoft.Json.Linq;
 using System.Collections;
 using TMPro;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -66,11 +67,19 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("下一次允许开火的时间（腰射与瞄准开火共用）")] public float nextFireTime;
     [Tooltip("初始射击间隔")] public float originRate = 0.12f;
     [Tooltip("半自动射击间隔")] public float semiRate = 0.2f;
-    [Tooltip("瞄准时的射击误差")] public float aimingSpreadFactor = 0.01f; 
-    [Tooltip("子弹发射的力")] public float bulletForce = 100f;
+    [Tooltip("瞄准时的射击误差")] public float aimingSpreadFactor = 3f; 
+    [Tooltip("子弹发射的力")] public float bulletForce = 150f;
     [Tooltip("弹夹子弹上限")] public int bulletMag = 30;
     [Tooltip("当前弹夹剩余子弹")] public int currentBullet;
     [Tooltip("备弹数量")] public int extraBullet;
+
+    [Header("瞄准视野")]
+    [Tooltip("驱动主相机的Cinemachine虚拟相机")] public CinemachineCamera viewCamera;
+    [Tooltip("默认视野大小")] public float normalFieldOfView = 60f;
+    [Tooltip("瞄准时的视野大小")] public float aimingFieldOfView = 40f;
+    [Tooltip("视野过渡的平滑时间")] public float fieldOfViewSmoothTime = 0.1f;
+    private float targetFieldOfView;//当前视野过渡的目标值
+    private float fieldOfViewVelocity;//SmoothDamp使用的速度缓存
 
     [Header("特效")]
     [Tooltip("枪口火光")] public Light muzzleflashLight;
@@ -178,6 +187,10 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
         //获取枪械初始位置
         defaultPosition = transform.localPosition;
+
+        //获取驱动主相机的虚拟相机，视野初始保持默认大小
+        if (viewCamera == null) viewCamera = FindFirstObjectByType<CinemachineCamera>();
+        targetFieldOfView = normalFieldOfView;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -260,7 +273,25 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
         StateMachine.Update();//更新状态机
 
+        //松开瞄准后立即把视野目标恢复为默认值，覆盖换弹、开火等打断瞄准的退出路径
+        if (!isAiming) targetFieldOfView = normalFieldOfView;
+
         UpdateCross();//准星扩散过渡
+        UpdateFieldOfView();//平滑过渡虚拟相机视野
+    }
+
+    /// <summary>
+    /// 每帧平滑调整虚拟相机的视野，由CinemachineBrain同步到最终渲染的相机
+    /// </summary>
+    private void UpdateFieldOfView()
+    {
+        if (viewCamera == null) return;
+
+        viewCamera.Lens.FieldOfView = Mathf.SmoothDamp(
+            viewCamera.Lens.FieldOfView,
+            targetFieldOfView,
+            ref fieldOfViewVelocity,
+            fieldOfViewSmoothTime);
     }
 
     /// <summary>
@@ -281,6 +312,48 @@ public class Weapon_AutomaticGun : MonoBehaviour
         float gap = Mathf.Max(0f, displayDegree);
         float canvasScale = crossQuarterImgs[0].canvas != null ? crossQuarterImgs[0].canvas.scaleFactor : 1f;//Canvas缩放大小
         return gap * canvasScale;
+    }
+
+    /// <summary>
+    /// 执行一次开火（由 fire / aim_fire 动画事件调用）
+    /// </summary>
+    public void OnFire()
+    {
+        //播放音效
+        audioSource.clip = shootSound;
+        audioSource.Play();
+
+        //播放特效
+        StartCoroutine(MuzzleFlashLightOn());//开启枪口火光协程
+        muzzlePartic.Emit(1);//发射一个火焰粒子
+        sparkPartic.Emit(Random.Range(minSparkEmission, maxSparkEmission));//发射火星粒子
+
+        //射线检测
+        Shoot(out RaycastHit hit, out Vector3 shootDirection);
+
+        //子弹从枪口出发，瞄准准星射线上的命中点，避免枪口偏移导致弹着点固定偏离准星
+        Vector3 spawnPos = shootPoint.position;//子弹生成点
+        Vector3 targetPos = hit.collider != null ? hit.point : spawnPos + shootDirection * range;//射线命中点
+        Vector3 bulletDirection = (targetPos - spawnPos).normalized;//计算从子弹生成点到射线命中点的子弹飞行方向
+
+        //从对象池取出子弹并按照飞行方向施加力
+        GameObject bullet = bulletPool.Get(spawnPos, Quaternion.LookRotation(bulletDirection));
+        Rigidbody bulletRigidbody = bullet.GetComponent<Rigidbody>();
+        bulletRigidbody.useGravity = false;//将子弹设为不受重力
+        bulletRigidbody.linearDamping = 0f;//将子弹所受空气阻力设为零，避免干扰计算出的弹道
+        bulletRigidbody.linearVelocity = bulletDirection * bulletForce;
+        //从对象池取出子弹壳
+        GameObject casing = casingPool.Get(casingBulletSpawnPoint.position);
+
+        if (hit.collider != null)
+        {
+            Debug.Log("命中了" + hit.transform.name);
+        }
+
+        currentBullet--;//子弹数-1
+        FireRequested = false;//本次点击已消耗
+        nextFireTime = Time.time + fireRate;//开火后，更新下次开火时间为本次时间加射击间隔
+        UpdateAmmoUI();//更新子弹UI
     }
 
     /// <summary>
@@ -411,7 +484,30 @@ public class Weapon_AutomaticGun : MonoBehaviour
     /// </summary>
     public void OnAimIn()
     {
+        //播放音频
         audioSource.clip = aimSound;
         audioSource.Play();
+
+        //调整视野：这里只设置目标值，平滑过渡由UpdateFieldOfView每帧完成
+        if (isAiming) targetFieldOfView = aimingFieldOfView;
+    }
+
+    /// <summary>
+    /// 退出瞄准时的行为，交由动画事件调用
+    /// </summary>
+    public void OnAimOut()
+    {
+        //恢复默认视野
+        if (!isAiming) targetFieldOfView = normalFieldOfView;
+    }
+
+    /// <summary>
+    /// 退出瞄准时恢复默认持枪位置的协程
+    /// </summary>
+    /// <returns></returns>
+    public IEnumerator AimOutIEnumerator()
+    {
+        yield return new WaitUntil(() => animator.GetCurrentAnimatorStateInfo(0).shortNameHash == aimOutHash);
+        transform.localPosition = defaultPosition;//切换武器持枪位置
     }
 }

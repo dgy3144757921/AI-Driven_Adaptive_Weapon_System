@@ -15,11 +15,12 @@ public class AimState : WeaponStateBase
         if (Weapon.state == WeaponState.Reload) //切换换弹
         {
             Weapon.isAiming = false;
+            Weapon.transform.localPosition = Weapon.defaultPosition;//恢复默认持枪位置
             Weapon.StateMachine.ChangeState(Weapon.ReloadState);
             return;
         }
 
-        if (Input.GetKeyDown(Weapon.inspectInput)) //检视强制退出瞄准
+        if (Input.GetKeyDown(Weapon.inspectInput)) //切换检视
         {
             Weapon.isAiming = false;
             Weapon.StateMachine.ChangeState(Weapon.InspectState);
@@ -28,6 +29,7 @@ public class AimState : WeaponStateBase
 
         if (Weapon.state == WeaponState.Fire) //切换开火
         {
+            Weapon.transform.localPosition = Weapon.defaultPosition;//恢复默认持枪位置
             Weapon.StateMachine.ChangeState(Weapon.FireState);
             return;
         }
@@ -52,6 +54,6 @@ public class AimState : WeaponStateBase
     public override void OnExit()
     {
         Weapon.animator.SetBool(Weapon.aimBoolHash, false);
-        if (!Weapon.isAiming) Weapon.transform.localPosition = Weapon.defaultPosition;//切换武器持枪位置
+        if (!Weapon.isAiming) Weapon.StartCoroutine(Weapon.AimOutIEnumerator());//启动协程
     }
 }
