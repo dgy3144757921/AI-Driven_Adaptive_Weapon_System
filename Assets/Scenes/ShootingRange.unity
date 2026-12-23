@@ -3330,10 +3330,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: AK47
       objectReference: {fileID: 0}
-    - target: {fileID: 1291319192162256862, guid: 3c2d702a631bf6548966a1cd0af97224, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 6654777386835204354, guid: 3c2d702a631bf6548966a1cd0af97224, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.12

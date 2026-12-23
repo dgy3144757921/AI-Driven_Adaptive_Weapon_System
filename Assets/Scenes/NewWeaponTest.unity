@@ -683,6 +683,7 @@ Transform:
   m_Children:
   - {fileID: 1619996763}
   - {fileID: 1388085906582405743}
+  - {fileID: 4479822926370761965}
   m_Father: {fileID: 963194228}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &631908352
@@ -847,7 +848,7 @@ MonoBehaviour:
   jumpSound: {fileID: 8300000, guid: 80d4ea7778bc3d9459d9fcea672afcee, type: 3}
   landSound: {fileID: 8300000, guid: 3e10d68c7f7aa854694549c916e8ba46, type: 3}
   landSoundMinAirTime: 0.3
-  weapon: {fileID: 3498611940601443795}
+  weapon: {fileID: 2723186516309521092}
   walkSpread: 10
   runSpread: 20
   airSpread: 30
@@ -6002,6 +6003,17 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2723186516309521092 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6847640133511180971, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+  m_PrefabInstance: {fileID: 3029320151298011598}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 774897133e23d6a4cacbbd89f17489ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Weapon_AutomaticGun
 --- !u!4 &2736043251570750489
 Transform:
   m_ObjectHideFlags: 0
@@ -6459,6 +6471,75 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1455096961676419958}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &3029320151298011598
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 545913003}
+    m_Modifications:
+    - target: {fileID: 725399279571179387, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_Name
+      value: AR_X
+      objectReference: {fileID: 0}
+    - target: {fileID: 725399279571179387, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6847640133511180971, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: bulletPool
+      value: 
+      objectReference: {fileID: 223735804}
+    - target: {fileID: 6847640133511180971, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+      propertyPath: casingPool
+      value: 
+      objectReference: {fileID: 1055568409}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
 --- !u!1 &3049786211352196145
 GameObject:
   m_ObjectHideFlags: 0
@@ -7204,17 +7285,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6178080690693423536}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &3498611940601443795 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4437216750546619860, guid: 6c964de80ce9ca2409896e193dd21ce0, type: 3}
-  m_PrefabInstance: {fileID: 7852743471510634135}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 774897133e23d6a4cacbbd89f17489ed, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Weapon_AutomaticGun
 --- !u!1 &3505818999594633345
 GameObject:
   m_ObjectHideFlags: 0
@@ -8750,6 +8820,11 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!4 &4479822926370761965 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
+  m_PrefabInstance: {fileID: 3029320151298011598}
+  m_PrefabAsset: {fileID: 0}
 --- !u!65 &4481880256223942170
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -14147,6 +14222,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 545913003}
     m_Modifications:
+    - target: {fileID: 485975617904696042, guid: 6c964de80ce9ca2409896e193dd21ce0, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2771153727481402365, guid: 6c964de80ce9ca2409896e193dd21ce0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.12
@@ -14187,6 +14266,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3509629043563739887, guid: 6c964de80ce9ca2409896e193dd21ce0, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 22100000, guid: 80e95c4b8b339d546aff6ccf8e205448, type: 2}
     - target: {fileID: 4437216750546619860, guid: 6c964de80ce9ca2409896e193dd21ce0, type: 3}
       propertyPath: bulletPool
       value: 
@@ -14195,9 +14278,29 @@ PrefabInstance:
       propertyPath: casingPool
       value: 
       objectReference: {fileID: 1055568409}
+    - target: {fileID: 4437216750546619860, guid: 6c964de80ce9ca2409896e193dd21ce0, type: 3}
+      propertyPath: HAS_SILENCER
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4437216750546619860, guid: 6c964de80ce9ca2409896e193dd21ce0, type: 3}
+      propertyPath: maxCrossDegree
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 4437216750546619860, guid: 6c964de80ce9ca2409896e193dd21ce0, type: 3}
+      propertyPath: reloadSoundAmmotLeft
+      value: 
+      objectReference: {fileID: 8300000, guid: 377d359bccbade04d8928f95a0426a76, type: 3}
+    - target: {fileID: 4437216750546619860, guid: 6c964de80ce9ca2409896e193dd21ce0, type: 3}
+      propertyPath: reloadSoundOutOfAmmo
+      value: 
+      objectReference: {fileID: 8300000, guid: 59af78333683ceb4aacc3cb5a676eab9, type: 3}
     - target: {fileID: 4823157856265284816, guid: 6c964de80ce9ca2409896e193dd21ce0, type: 3}
       propertyPath: m_Name
       value: AR_W
+      objectReference: {fileID: 0}
+    - target: {fileID: 4823157856265284816, guid: 6c964de80ce9ca2409896e193dd21ce0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

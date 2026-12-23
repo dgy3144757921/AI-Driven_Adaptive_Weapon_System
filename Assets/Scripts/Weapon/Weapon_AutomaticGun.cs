@@ -62,6 +62,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
     [Header("枪械属性")]
     [Tooltip("武器类型")] public bool IS_AUTORIFLE;//是否是全自动武器
+    [Tooltip("是否有消音器")] public bool HAS_SILENCER;
     [Tooltip("射程")] public float range = 300f;
     [Tooltip("射击间隔")] public float fireRate = 0.12f;
     [Tooltip("下一次允许开火的时间（腰射与瞄准开火共用）")] public float nextFireTime;
@@ -75,6 +76,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
     [Header("瞄准视野")]
     [Tooltip("驱动主相机的Cinemachine虚拟相机")] public CinemachineCamera viewCamera;
+    [Tooltip("瞄准时是否开启准星中心点")] public bool CrossCenterImgOn;
     [Tooltip("默认视野大小")] public float normalFieldOfView = 60f;
     [Tooltip("瞄准时的视野大小")] public float aimingFieldOfView = 40f;
     [Tooltip("视野过渡的平滑时间")] public float fieldOfViewSmoothTime = 0.1f;
@@ -111,6 +113,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
     [Header("UI")]
     [Tooltip("准星")]public Image[] crossQuarterImgs; 
+    [Tooltip("初始准星扩散")] public float initialExpandedDegree = 45f;
     [Tooltip("当前准星扩散")] public float currentExpandedDegree; 
     [Tooltip("准星扩散过渡速度")] [SerializeField] private float crossExpandSmoothSpeed = 20f;
     [Tooltip("最大扩散")][SerializeField] private float maxCrossDegree = 60f; 
@@ -118,7 +121,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("换弹时的回缩速度（像素/秒）")] public float reloadRecoverSpeed = 220f;
     [Tooltip("子弹数量")] public TMP_Text ammoTextUI;
     [Tooltip("射击模式")] public TMP_Text shootModeTextUI;
-    private Vector3[] crossBasePos;//准星初始位置
+    private Vector3[] crossCenterPos;//各准星线父空间中的中心点位置，准星基础线由中心点向外叠加扩散值算出
     //左、右、上、下 准星线对应方向
     private static readonly Vector3[] crossDirs = { Vector3.left, Vector3.right, Vector3.up, Vector3.down };
     private float movementSpread;//玩家移动/空中状态带来的扩散偏移
@@ -164,11 +167,16 @@ public class Weapon_AutomaticGun : MonoBehaviour
         //默认关闭枪口火光
         muzzleflashLight.enabled = false;
 
-        //初始化准心基线位置
-        crossBasePos = new Vector3[crossDirs.Length];
+        //根据配置的初始扩散值，从准星中心点向四个方向算出基础线位置，并立即应用
+        Transform crossCenter = crossQuarterImgs[4].transform;//准星中心点（Line_C）
+        crossCenterPos = new Vector3[crossDirs.Length];
+        currentExpandedDegree = GetInitialExpandedDegree();
         for (int i = 0; i < crossDirs.Length; i++)
         {
-            crossBasePos[i] = crossQuarterImgs[i].transform.localPosition;
+            Transform crossLine = crossQuarterImgs[i].transform;
+            Vector3 centerInParent = crossLine.parent.InverseTransformPoint(crossCenter.position);//把中心点换算到该准星线父节点的本地空间
+            crossCenterPos[i] = centerInParent;
+            crossLine.localPosition = centerInParent + crossDirs[i] * currentExpandedDegree;//基础线位置 = 中心点 + 方向 * 初始扩散值
         }
 
         //根据武器类型初始化射击模式
@@ -320,7 +328,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     public void OnFire()
     {
         //播放音效
-        audioSource.clip = shootSound;
+        audioSource.clip = HAS_SILENCER ? silencerShootSound : shootSound;
         audioSource.Play();
 
         //播放特效
@@ -420,12 +428,20 @@ public class Weapon_AutomaticGun : MonoBehaviour
     }
 
     /// <summary>
+    /// 获取配置的初始准星扩散值，限制在 [0, maxCrossDegree] 内
+    /// </summary>
+    private float GetInitialExpandedDegree()
+    {
+        return Mathf.Clamp(initialExpandedDegree, 0f, maxCrossDegree);
+    }
+
+    /// <summary>
     /// 计算准星回缩
     /// </summary>
     /// <param name="speed">每秒回缩量</param>
     public void ShrinkCross(float speed)
     {
-        currentExpandedDegree = Mathf.MoveTowards(currentExpandedDegree, 0f, speed * Time.deltaTime);//每秒按回缩量对扩散程度进行累减
+        currentExpandedDegree = Mathf.MoveTowards(currentExpandedDegree, GetInitialExpandedDegree(), speed * Time.deltaTime);//每秒按回缩量回缩，最低回到初始扩散值
     }
 
     /// <summary>
@@ -435,13 +451,14 @@ public class Weapon_AutomaticGun : MonoBehaviour
     {
         //瞄准/瞄准射击时隐藏四条准星线，只保留中心点
         bool hideCrossLines = state == WeaponState.Aim || state == WeaponState.AimFire;
-        float displayDegree = currentExpandedDegree + movementSpread - crouchShrink;//准星实际变化 = 开火扩散 + 移动扩散 - 下蹲缩小
+        float displayDegree = Mathf.Max(0f, currentExpandedDegree + movementSpread - crouchShrink);//准星实际扩散量 = 开火扩散 + 移动扩散 - 下蹲缩小，不能为负以免准星线越过中心翻转
 
         float t = 1f - Mathf.Exp(-crossExpandSmoothSpeed * Time.deltaTime);//帧率无关的平滑系数
         for (int i = 0; i < crossDirs.Length; i++)
         {
             crossQuarterImgs[i].enabled = !hideCrossLines;
-            Vector3 targetPos = crossBasePos[i] + crossDirs[i] * displayDegree;//求出目标位置
+            if(!CrossCenterImgOn) crossQuarterImgs[4].enabled = !hideCrossLines;
+            Vector3 targetPos = crossCenterPos[i] + crossDirs[i] * displayDegree;//目标位置 = 中心点 + 方向 * 当前实际扩散量
             crossQuarterImgs[i].transform.localPosition =
                 Vector3.Lerp(crossQuarterImgs[i].transform.localPosition, targetPos, t);//从当前位置到目标位置插值
         }

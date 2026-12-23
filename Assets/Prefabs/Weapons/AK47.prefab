@@ -443,7 +443,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1291319192162256862}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.12, y: -0.1, z: 0.35}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -515,6 +515,7 @@ MonoBehaviour:
   changeShootModeInput: 98
   inspectInput: 121
   IS_AUTORIFLE: 1
+  HAS_SILENCER: 0
   range: 300
   fireRate: 0.12
   nextFireTime: 0
@@ -526,6 +527,7 @@ MonoBehaviour:
   currentBullet: 0
   extraBullet: 0
   viewCamera: {fileID: 0}
+  CrossCenterImgOn: 1
   normalFieldOfView: 60
   aimingFieldOfView: 40
   fieldOfViewSmoothTime: 0.1
@@ -552,6 +554,7 @@ MonoBehaviour:
   - {fileID: 7762427211727474207}
   - {fileID: 613583901949005287}
   - {fileID: 2352500377180298903}
+  initialExpandedDegree: 45
   currentExpandedDegree: 0
   crossExpandSmoothSpeed: 20
   maxCrossDegree: 60
