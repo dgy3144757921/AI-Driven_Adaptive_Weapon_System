@@ -46,7 +46,7 @@ public class FireState : WeaponStateBase
         if (Time.time < Weapon.nextFireTime) return;//射击间隔未到，按住时等到冷却结束再开火
 
         //准星扩散
-        Weapon.ExpandCross(20);
+        Weapon.crosshair.ExpandCross(20);
 
         //交叉淡入播放开火动画，音效、特效、弹道与弹药消耗交由动画事件 OnFire 处理
         Weapon.animator.CrossFadeInFixedTime(Weapon.fireHash, 0.1f);

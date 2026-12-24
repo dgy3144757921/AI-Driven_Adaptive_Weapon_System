@@ -13151,7 +13151,9 @@ GameObject:
   - component: {fileID: 2771153727481402365}
   - component: {fileID: 3509629043563739887}
   - component: {fileID: 4437216750546619860}
+  - component: {fileID: 5836572099135930995}
   - component: {fileID: 1925022463545317824}
+  - component: {fileID: 6389220712404415872}
   m_Layer: 8
   m_Name: AR_W
   m_TagString: Untagged
@@ -13216,55 +13218,35 @@ MonoBehaviour:
   shootPoint: {fileID: 5990999371092450093}
   bulletVFXPoint: {fileID: 3852625929444435950}
   casingBulletSpawnPoint: {fileID: 7477395742053175566}
-  defaultPosition: {x: 0, y: 0, z: 0}
   aimingPosition: {x: -0.007, y: -0.147, z: 0}
   shootSound: {fileID: 8300000, guid: 38b450e2adcb6f542acc8c1d423bd8dc, type: 3}
   silencerShootSound: {fileID: 8300000, guid: f9ce3352943c16244a2e1504722c93c6, type: 3}
   reloadSoundAmmotLeft: {fileID: 8300000, guid: 377d359bccbade04d8928f95a0426a76, type: 3}
   reloadSoundOutOfAmmo: {fileID: 8300000, guid: 59af78333683ceb4aacc3cb5a676eab9, type: 3}
   aimSound: {fileID: 8300000, guid: acaebc89b98b82142bd2b24edb6081e4, type: 3}
-  takeOutHash: 0
-  fireHash: 0
-  reloadAmmoLeftHash: 0
-  reloadOutOfAmmoHash: 0
-  inspectHash: 0
-  inspectTriggerHash: 0
-  walkBoolHash: 0
-  runBoolHash: 0
-  aimInHash: 0
-  aimOutHash: 0
-  aimFireHash: 0
-  aimBoolHash: 0
+  muzzleflashLight: {fileID: 8627409043950259118}
+  muzzlePartic: {fileID: 2402330712063836197}
+  sparkPartic: {fileID: 8219123051109709369}
+  lightDuration: 0.02
+  bulletPrefab: {fileID: 247663900146361927, guid: 98859c0e3bb45fb4d846aae1555f71bc, type: 3}
+  casingPrefab: {fileID: 1309345429585892, guid: 7be59128a5ee3424faf33d7a408c0b2e, type: 3}
+  bulletPool: {fileID: 0}
+  casingPool: {fileID: 0}
   reloadInput: 114
   changeShootModeInput: 98
   inspectInput: 121
   IS_AUTORIFLE: 1
   HAS_SILENCER: 1
   range: 400
-  fireRate: 0.15
-  nextFireTime: 0
   originRate: 0.15
   semiRate: 0.25
   aimingSpreadFactor: 2
   bulletForce: 200
   bulletMag: 25
-  currentBullet: 0
-  extraBullet: 0
   viewCamera: {fileID: 0}
-  CrossCenterImgOn: 0
   normalFieldOfView: 60
   aimingFieldOfView: 30
   fieldOfViewSmoothTime: 0.1
-  muzzleflashLight: {fileID: 8627409043950259118}
-  muzzlePartic: {fileID: 2402330712063836197}
-  sparkPartic: {fileID: 8219123051109709369}
-  lightDuration: 0.02
-  minSparkEmission: 1
-  maxSparkEmission: 7
-  bulletPrefab: {fileID: 247663900146361927, guid: 98859c0e3bb45fb4d846aae1555f71bc, type: 3}
-  casingPrefab: {fileID: 1309345429585892, guid: 7be59128a5ee3424faf33d7a408c0b2e, type: 3}
-  bulletPool: {fileID: 0}
-  casingPool: {fileID: 0}
   aimMask:
     serializedVersion: 2
     m_Bits: 19
@@ -13272,20 +13254,30 @@ MonoBehaviour:
   isAiming: 0
   shootMode: 0
   onReloadFinished: 0
+  crosshair: {fileID: 0}
+  recoil: {fileID: 6389220712404415872}
+  ammoTextUI: {fileID: 866506528026942843}
+  shootModeTextUI: {fileID: 1175547088897548797}
+--- !u!114 &5836572099135930995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4823157856265284816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95bccaed37984b9f8bd07f2896dfdf37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrosshairController
   crossQuarterImgs:
   - {fileID: 7888135094639503236}
   - {fileID: 1268545641192028113}
   - {fileID: 4092656007743357720}
   - {fileID: 7891262116138598067}
   - {fileID: 9094497068129337784}
-  initialExpandedDegree: 40
-  currentExpandedDegree: 0
-  crossExpandSmoothSpeed: 20
-  maxCrossDegree: 55
-  recoverSpeed: 200
-  reloadRecoverSpeed: 220
-  ammoTextUI: {fileID: 866506528026942843}
-  shootModeTextUI: {fileID: 1175547088897548797}
+  CrossCenterImgOn: 0
+  spreadMultiplier: 1.1
 --- !u!82 &1925022463545317824
 AudioSource:
   m_ObjectHideFlags: 0
@@ -14295,7 +14287,7 @@ Transform:
   m_GameObject: {fileID: 6537568575215148026}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.0005, z: 0}
   m_LocalScale: {x: 0.0058, y: 0.0058, z: 0.0058}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -15380,3 +15372,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8743184195821538112}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6389220712404415872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4823157856265284816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f4b0c4e34114b9cb25f2fa9cb4f3de0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RecoilController
+  lowRecoilShotCount: 3
+  lowRecoilPerShot: 0.35
+  maxRecoilPerShot: 1.2
+  recoilIncreasePerShot: 0.15
+  aimingRecoilMultiplier: 0.7
+  recoverySpeed: 8

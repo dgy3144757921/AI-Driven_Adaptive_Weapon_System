@@ -42,7 +42,7 @@ public class WeaponIdleState : WeaponStateBase
             return;
         }
         //未处于开火状态时，准星持续回缩
-        Weapon.ShrinkCross(Weapon.recoverSpeed);
+        Weapon.crosshair.ShrinkCross(Weapon.crosshair.recoverSpeed);
     }
 
     public override void OnExit()

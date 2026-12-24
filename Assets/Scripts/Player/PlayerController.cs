@@ -235,10 +235,10 @@ public class PlayerController : MonoBehaviour
         Moving(moveDirection , moveSpeed);
 
         //把玩家状态对准星的修正量推给武器
-        if (weapon != null)
+        if (weapon != null && weapon.crosshair != null)
         {
-            weapon.SetMovementSpread(MovementSpread);//根据移动状态设置准星偏移
-            weapon.SetCrouchShrink(crouchShrinkAmount * crouchAmount);//根据蹲姿进度设置准星偏移
+            weapon.crosshair.SetMovementSpread(MovementSpread);//根据移动状态设置准星偏移
+            weapon.crosshair.SetCrouchShrink(crouchShrinkAmount * crouchAmount);//根据蹲姿进度设置准星偏移
         }
     }
 

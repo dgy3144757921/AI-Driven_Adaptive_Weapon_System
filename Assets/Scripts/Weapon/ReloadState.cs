@@ -31,7 +31,7 @@ public class ReloadState : WeaponStateBase
             Weapon.StateMachine.ChangeState(Weapon.IdleState);
         }
 
-        Weapon.ShrinkCross(Weapon.reloadRecoverSpeed);//换弹时准星回缩
+        Weapon.crosshair.ShrinkCross(Weapon.crosshair.reloadRecoverSpeed);//换弹时准星回缩
     }
     public override void OnExit()
     {

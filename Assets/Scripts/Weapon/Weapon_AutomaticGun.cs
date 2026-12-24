@@ -1,5 +1,6 @@
 using JetBrains.Annotations;
 using Newtonsoft.Json.Linq;
+using System;
 using System.Collections;
 using TMPro;
 using Unity.Cinemachine;
@@ -31,7 +32,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("子弹发射位置")] public Transform shootPoint;
     [Tooltip("子弹特效位置")] public Transform bulletVFXPoint;
     [Tooltip("子弹抛壳位置")] public Transform casingBulletSpawnPoint;
-    [Tooltip("枪械默认位置")] public Vector3 defaultPosition;
+    [NonSerialized][Tooltip("枪械默认位置")] public Vector3 defaultPosition;
     [Tooltip("枪械瞄准位置")] public Vector3 aimingPosition = new Vector3(0, -0.1f , 0);
 
     [Header("音频")]
@@ -41,19 +42,34 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("空仓换弹音效")] public AudioClip reloadSoundOutOfAmmo; 
     [Tooltip("瞄准音效")] public AudioClip aimSound;
 
-    [Header("动画状态ID")]//把动画状态名字字符串转为哈希值，避免每次调用时重复传字符串增加开销
-    [Tooltip("切枪动画")] public int takeOutHash;
-    [Tooltip("开火动画")] public int fireHash;
-    [Tooltip("换弹动画")] public int reloadAmmoLeftHash;
-    [Tooltip("空仓换弹动画")] public int reloadOutOfAmmoHash;
-    [Tooltip("检视动画")] public int inspectHash;
-    [Tooltip("检视动画Trigger值")] public int inspectTriggerHash;
-    [Tooltip("行走动画Bool值")] public int walkBoolHash;
-    [Tooltip("奔跑动画Bool值")] public int runBoolHash;
-    [Tooltip("进入瞄准动画")] public int aimInHash;
-    [Tooltip("退出瞄准动画")] public int aimOutHash;
-    [Tooltip("瞄准射击动画")] public int aimFireHash;
-    [Tooltip("瞄准Bool值")] public int aimBoolHash;
+    [Header("特效")]
+    [Tooltip("枪口火光")] public Light muzzleflashLight;
+    [Tooltip("火焰粒子特效")] public ParticleSystem muzzlePartic;
+    [Tooltip("火星粒子特效")] public ParticleSystem sparkPartic;
+    public float lightDuration = 0.02f;//灯光持续时间
+    //火光散布区间
+    private int minSparkEmission = 1;
+    private int maxSparkEmission = 7;
+
+    [Header("子弹")]
+    [Tooltip("子弹预制体")] public GameObject bulletPrefab;
+    [Tooltip("子弹壳预制体")] public GameObject casingPrefab;
+    [Tooltip("子弹对象池")] public ObjectPool bulletPool;
+    [Tooltip("子弹壳对象池")] public ObjectPool casingPool;
+
+    //动画状态ID:把动画状态名字字符串转为哈希值，避免每次调用时重复传字符串增加开销
+    [NonSerialized][Tooltip("切枪动画")] public int takeOutHash;
+    [NonSerialized][Tooltip("开火动画")] public int fireHash;
+    [NonSerialized][Tooltip("换弹动画")] public int reloadAmmoLeftHash;
+    [NonSerialized][Tooltip("空仓换弹动画")] public int reloadOutOfAmmoHash;
+    [NonSerialized][Tooltip("检视动画")] public int inspectHash;
+    [NonSerialized][Tooltip("检视动画Trigger值")] public int inspectTriggerHash;
+    [NonSerialized][Tooltip("行走动画Bool值")] public int walkBoolHash;
+    [NonSerialized][Tooltip("奔跑动画Bool值")] public int runBoolHash;
+    [NonSerialized][Tooltip("进入瞄准动画")] public int aimInHash;
+    [NonSerialized][Tooltip("退出瞄准动画")] public int aimOutHash;
+    [NonSerialized][Tooltip("瞄准射击动画")] public int aimFireHash;
+    [NonSerialized][Tooltip("瞄准Bool值")] public int aimBoolHash;
 
     [Header("键位设置")]
     [Tooltip("换弹")] public KeyCode reloadInput = KeyCode.R;
@@ -64,39 +80,23 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("武器类型")] public bool IS_AUTORIFLE;//是否是全自动武器
     [Tooltip("是否有消音器")] public bool HAS_SILENCER;
     [Tooltip("射程")] public float range = 300f;
-    [Tooltip("射击间隔")] public float fireRate = 0.12f;
-    [Tooltip("下一次允许开火的时间（腰射与瞄准开火共用）")] public float nextFireTime;
+    [Tooltip("射击间隔")] private float fireRate;
+    [NonSerialized][Tooltip("下一次允许开火的时间（腰射与瞄准开火共用）")] public float nextFireTime;
     [Tooltip("初始射击间隔")] public float originRate = 0.12f;
     [Tooltip("半自动射击间隔")] public float semiRate = 0.2f;
     [Tooltip("瞄准时的射击误差")] public float aimingSpreadFactor = 3f; 
     [Tooltip("子弹发射的力")] public float bulletForce = 150f;
     [Tooltip("弹夹子弹上限")] public int bulletMag = 30;
-    [Tooltip("当前弹夹剩余子弹")] public int currentBullet;
-    [Tooltip("备弹数量")] public int extraBullet;
+    [NonSerialized][Tooltip("当前弹夹剩余子弹")] public int currentBullet;
+    [Tooltip("备弹数量")] private int extraBullet;
 
     [Header("瞄准视野")]
     [Tooltip("驱动主相机的Cinemachine虚拟相机")] public CinemachineCamera viewCamera;
-    [Tooltip("瞄准时是否开启准星中心点")] public bool CrossCenterImgOn;
     [Tooltip("默认视野大小")] public float normalFieldOfView = 60f;
     [Tooltip("瞄准时的视野大小")] public float aimingFieldOfView = 40f;
     [Tooltip("视野过渡的平滑时间")] public float fieldOfViewSmoothTime = 0.1f;
     private float targetFieldOfView;//当前视野过渡的目标值
     private float fieldOfViewVelocity;//SmoothDamp使用的速度缓存
-
-    [Header("特效")]
-    [Tooltip("枪口火光")] public Light muzzleflashLight;
-    [Tooltip("火焰粒子特效")] public ParticleSystem muzzlePartic;
-    [Tooltip("火星粒子特效")] public ParticleSystem sparkPartic;
-    public float lightDuration = 0.02f;//灯光持续时间
-    //火光散布区间
-    public int minSparkEmission = 1;
-    public int maxSparkEmission = 7;
-
-    [Header("子弹")]
-    [Tooltip("子弹预制体")] public GameObject bulletPrefab;
-    [Tooltip("子弹壳预制体")] public GameObject casingPrefab;
-    [Tooltip("子弹对象池")] public ObjectPool bulletPool;
-    [Tooltip("子弹壳对象池")] public ObjectPool casingPool;
 
     [Header("射击检测")]
     [Tooltip("准星射线检测的Layer层")] public LayerMask aimMask;
@@ -111,21 +111,15 @@ public class Weapon_AutomaticGun : MonoBehaviour
     //将检测开火输入设为只读属性，Update时，每帧都会重新Get一次ShootInput，实现每帧判断是否输入
     private bool ShootInput => shootMode == ShootMode.Auto ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0);//根据当前射击模式读取开火输入：全自动按住连发，半自动按下单发
 
+    [Header("准星")]
+    [Tooltip("准星控制器")] public CrosshairController crosshair;
+
+    [Header("后坐力")]
+    [Tooltip("后坐力控制器（未绑定时自动获取同一物体上的组件）")] public RecoilController recoil;
+
     [Header("UI")]
-    [Tooltip("准星")]public Image[] crossQuarterImgs; 
-    [Tooltip("初始准星扩散")] public float initialExpandedDegree = 45f;
-    [Tooltip("当前准星扩散")] public float currentExpandedDegree; 
-    [Tooltip("准星扩散过渡速度")] [SerializeField] private float crossExpandSmoothSpeed = 20f;
-    [Tooltip("最大扩散")][SerializeField] private float maxCrossDegree = 60f; 
-    [Tooltip("停止射击时的回缩速度（像素/秒）")] public float recoverSpeed = 200f;
-    [Tooltip("换弹时的回缩速度（像素/秒）")] public float reloadRecoverSpeed = 220f;
     [Tooltip("子弹数量")] public TMP_Text ammoTextUI;
     [Tooltip("射击模式")] public TMP_Text shootModeTextUI;
-    private Vector3[] crossCenterPos;//各准星线父空间中的中心点位置，准星基础线由中心点向外叠加扩散值算出
-    //左、右、上、下 准星线对应方向
-    private static readonly Vector3[] crossDirs = { Vector3.left, Vector3.right, Vector3.up, Vector3.down };
-    private float movementSpread;//玩家移动/空中状态带来的扩散偏移
-    private float crouchShrink;//玩家下蹲带来的准星缩小偏移
 
     public bool FireRequested { get; set; }//缓存的轻点开火请求，由FireState消耗
 
@@ -142,6 +136,12 @@ public class Weapon_AutomaticGun : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
+
+        //未在Inspector绑定时自动获取同一物体上的准星控制器
+        if (crosshair == null) crosshair = GetComponent<CrosshairController>();
+
+        //未在Inspector绑定时自动获取同一物体上的后坐力控制器
+        if (recoil == null) recoil = GetComponent<RecoilController>();
 
         //初始化动画状态ID
         takeOutHash = Animator.StringToHash("take_out_weapon");
@@ -166,18 +166,6 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
         //默认关闭枪口火光
         muzzleflashLight.enabled = false;
-
-        //根据配置的初始扩散值，从准星中心点向四个方向算出基础线位置，并立即应用
-        Transform crossCenter = crossQuarterImgs[4].transform;//准星中心点（Line_C）
-        crossCenterPos = new Vector3[crossDirs.Length];
-        currentExpandedDegree = GetInitialExpandedDegree();
-        for (int i = 0; i < crossDirs.Length; i++)
-        {
-            Transform crossLine = crossQuarterImgs[i].transform;
-            Vector3 centerInParent = crossLine.parent.InverseTransformPoint(crossCenter.position);//把中心点换算到该准星线父节点的本地空间
-            crossCenterPos[i] = centerInParent;
-            crossLine.localPosition = centerInParent + crossDirs[i] * currentExpandedDegree;//基础线位置 = 中心点 + 方向 * 初始扩散值
-        }
 
         //根据武器类型初始化射击模式
         if (IS_AUTORIFLE)
@@ -284,46 +272,13 @@ public class Weapon_AutomaticGun : MonoBehaviour
         //松开瞄准后立即把视野目标恢复为默认值，覆盖换弹、开火等打断瞄准的退出路径
         if (!isAiming) targetFieldOfView = normalFieldOfView;
 
-        UpdateCross();//准星扩散过渡
+        crosshair.UpdateCross(state == WeaponState.Aim || state == WeaponState.AimFire);//准星扩散过渡
         UpdateFieldOfView();//平滑过渡虚拟相机视野
     }
 
+    #region 开火相关
     /// <summary>
-    /// 每帧平滑调整虚拟相机的视野，由CinemachineBrain同步到最终渲染的相机
-    /// </summary>
-    private void UpdateFieldOfView()
-    {
-        if (viewCamera == null) return;
-
-        viewCamera.Lens.FieldOfView = Mathf.SmoothDamp(
-            viewCamera.Lens.FieldOfView,
-            targetFieldOfView,
-            ref fieldOfViewVelocity,
-            fieldOfViewSmoothTime);
-    }
-
-    /// <summary>
-    /// 获取当前准星内部空隙半径，即四条准星线内边缘到屏幕中心的距离（UI像素），用来计算弹道偏移
-    /// </summary>
-    private float GetCurrentSpreadPixels()
-    {
-        //瞄准射击时弹道偏移按瞄准误差设置
-        float displayDegree = state == WeaponState.AimFire
-            ? aimingSpreadFactor
-            : currentExpandedDegree + movementSpread - crouchShrink;//准星实际变化 = 开火扩散 + 移动扩散 - 下蹲缩小
-        if (crossQuarterImgs == null || crossQuarterImgs.Length == 0 || crossQuarterImgs[0] == null)
-        {
-            return Mathf.Max(0f, displayDegree);
-        }
-
-        //准星线外边缘到屏幕中心的距离就是 displayDegree，扩散半径取这个范围
-        float gap = Mathf.Max(0f, displayDegree);
-        float canvasScale = crossQuarterImgs[0].canvas != null ? crossQuarterImgs[0].canvas.scaleFactor : 1f;//Canvas缩放大小
-        return gap * canvasScale;
-    }
-
-    /// <summary>
-    /// 执行一次开火（由 fire / aim_fire 动画事件调用）
+    /// 开火时的行为（由 fire / aim_fire 动画事件调用）
     /// </summary>
     public void OnFire()
     {
@@ -334,7 +289,10 @@ public class Weapon_AutomaticGun : MonoBehaviour
         //播放特效
         StartCoroutine(MuzzleFlashLightOn());//开启枪口火光协程
         muzzlePartic.Emit(1);//发射一个火焰粒子
-        sparkPartic.Emit(Random.Range(minSparkEmission, maxSparkEmission));//发射火星粒子
+        sparkPartic.Emit(UnityEngine.Random.Range(minSparkEmission, maxSparkEmission));//发射火星粒子
+
+        //每次实际开火通知后坐力控制器，镜头视角与枪口按同一累计角度同步上抬
+        if (recoil != null) recoil.OnShotFired();
 
         //射线检测
         Shoot(out RaycastHit hit, out Vector3 shootDirection);
@@ -375,9 +333,9 @@ public class Weapon_AutomaticGun : MonoBehaviour
         Camera aimCamera = Camera.main;
 
         //在准星空隙范围内随机取一个屏幕点，让子弹落点始终落在准星范围内
-        float spreadPixels = GetCurrentSpreadPixels();
-        float angle = Random.value * Mathf.PI * 2f;//Random.value取[0, 1)的随机数，乘2π，得到[0, 2π)的随机角度，也就是随机选一个方向
-        float radius = Mathf.Sqrt(Random.value) * spreadPixels;//Random.value 取[0, 1) 的随机数，乘上spreadPixels决定离准星中心多远，开平方Sqrt是为了让随机点在圆内按面积均匀分布（半径越小的地方概率按面积比例缩小，落点不会全挤在中心）
+        float spreadPixels = crosshair.GetCurrentSpreadPixels(state == WeaponState.AimFire, aimingSpreadFactor);
+        float angle = UnityEngine.Random.value * Mathf.PI * 2f;//Random.value取[0, 1)的随机数，乘2π，得到[0, 2π)的随机角度，也就是随机选一个方向
+        float radius = Mathf.Sqrt(UnityEngine.Random.value) * spreadPixels;//UnityEngine.Random.value 取[0, 1) 的随机数，乘上spreadPixels决定离准星中心多远，开平方Sqrt是为了让随机点在圆内按面积均匀分布（半径越小的地方概率按面积比例缩小，落点不会全挤在中心）
         Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
 
         Vector3 viewportPoint = new Vector3(
@@ -400,70 +358,9 @@ public class Weapon_AutomaticGun : MonoBehaviour
         yield return new WaitForSeconds(lightDuration);//开启灯光后等待持续时间结束关闭灯光
         muzzleflashLight.enabled = false;
     }
+    #endregion
 
-
-    /// <summary>
-    /// 设置移动/空中状态带来的扩散偏移（由 PlayerController 调用）
-    /// </summary>
-    public void SetMovementSpread(float value)
-    {
-        movementSpread = Mathf.Max(0f, value);
-    }
-
-    /// <summary>
-    /// 设置下蹲带来的准星缩小偏移（由 PlayerController 调用）
-    /// </summary>
-    public void SetCrouchShrink(float value)
-    {
-        crouchShrink = Mathf.Max(0f, value);
-    }
-
-    /// <summary>
-    /// 计算准星扩散
-    /// </summary>
-    /// <param name="add">准星扩散程度</param>
-    public void ExpandCross(float add)
-    {
-        currentExpandedDegree = Mathf.Clamp(currentExpandedDegree + add, 0f, maxCrossDegree);//计算当前准星扩散程度
-    }
-
-    /// <summary>
-    /// 获取配置的初始准星扩散值，限制在 [0, maxCrossDegree] 内
-    /// </summary>
-    private float GetInitialExpandedDegree()
-    {
-        return Mathf.Clamp(initialExpandedDegree, 0f, maxCrossDegree);
-    }
-
-    /// <summary>
-    /// 计算准星回缩
-    /// </summary>
-    /// <param name="speed">每秒回缩量</param>
-    public void ShrinkCross(float speed)
-    {
-        currentExpandedDegree = Mathf.MoveTowards(currentExpandedDegree, GetInitialExpandedDegree(), speed * Time.deltaTime);//每秒按回缩量回缩，最低回到初始扩散值
-    }
-
-    /// <summary>
-    /// 更新准星平滑扩散/回缩
-    /// </summary>
-    private void UpdateCross()
-    {
-        //瞄准/瞄准射击时隐藏四条准星线，只保留中心点
-        bool hideCrossLines = state == WeaponState.Aim || state == WeaponState.AimFire;
-        float displayDegree = Mathf.Max(0f, currentExpandedDegree + movementSpread - crouchShrink);//准星实际扩散量 = 开火扩散 + 移动扩散 - 下蹲缩小，不能为负以免准星线越过中心翻转
-
-        float t = 1f - Mathf.Exp(-crossExpandSmoothSpeed * Time.deltaTime);//帧率无关的平滑系数
-        for (int i = 0; i < crossDirs.Length; i++)
-        {
-            crossQuarterImgs[i].enabled = !hideCrossLines;
-            if(!CrossCenterImgOn) crossQuarterImgs[4].enabled = !hideCrossLines;
-            Vector3 targetPos = crossCenterPos[i] + crossDirs[i] * displayDegree;//目标位置 = 中心点 + 方向 * 当前实际扩散量
-            crossQuarterImgs[i].transform.localPosition =
-                Vector3.Lerp(crossQuarterImgs[i].transform.localPosition, targetPos, t);//从当前位置到目标位置插值
-        }
-    }
-
+    #region 子弹和射击模式相关
     /// <summary>
     /// 更新子弹和射击模式UI
     /// </summary>
@@ -494,6 +391,22 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
         onReloadFinished = true;//更新动画播放完毕标记位为true
         UpdateAmmoUI();//更新子弹UI
+    }
+    #endregion
+
+    #region 瞄准相关
+    /// <summary>
+    /// 每帧平滑调整虚拟相机的视野，由CinemachineBrain同步到最终渲染的相机
+    /// </summary>
+    private void UpdateFieldOfView()
+    {
+        if (viewCamera == null) return;
+
+        viewCamera.Lens.FieldOfView = Mathf.SmoothDamp(
+            viewCamera.Lens.FieldOfView,
+            targetFieldOfView,
+            ref fieldOfViewVelocity,
+            fieldOfViewSmoothTime);
     }
 
     /// <summary>
@@ -527,4 +440,5 @@ public class Weapon_AutomaticGun : MonoBehaviour
         yield return new WaitUntil(() => animator.GetCurrentAnimatorStateInfo(0).shortNameHash == aimOutHash);
         transform.localPosition = defaultPosition;//切换武器持枪位置
     }
+    #endregion
 }
