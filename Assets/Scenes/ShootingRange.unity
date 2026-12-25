@@ -316,7 +316,7 @@ MonoBehaviour:
   mouseSensitivityX: 0.5
   mouseSensitivityY: 0.5
   minPitch: -70
-  macPitch: 70
+  maxPitch: 70
   crouchCameraOffset: 1
 --- !u!1 &136281020
 GameObject:

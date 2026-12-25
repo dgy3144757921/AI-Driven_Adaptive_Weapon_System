@@ -763,8 +763,36 @@ MonoBehaviour:
   - {fileID: 3750454332388565553}
   - {fileID: 6872213712708050964}
   - {fileID: 3935812265518523429}
-  CrossCenterImgOn: 0
+  CrossCenterImgOn: 1
   spreadMultiplier: 1
+--- !u!114 &6389220712404415871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 725399279571179387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f4b0c4e34114b9cb25f2fa9cb4f3de0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RecoilController
+  lowRecoilShotCount: 3
+  lowRecoilPerShot: 0.6
+  maxRecoilPerShot: 1.2
+  recoilIncreasePerShot: 0.15
+  horizontalFixedOffsets:
+  - 0.1
+  - -0.2
+  - -0.2
+  - 0.15
+  - 0.1
+  - -0.2
+  - -0.25
+  - 0.2
+  horizontalRandomMaxAngle: 0.3
+  aimingRecoilMultiplier: 1
+  recoverySpeed: 8
 --- !u!1 &905245225683410749
 GameObject:
   m_ObjectHideFlags: 0
@@ -14371,21 +14399,3 @@ Transform:
   - {fileID: 8552450785166296760}
   m_Father: {fileID: 616433134770070562}
   m_LocalEulerAnglesHint: {x: 57.292328, y: -4.089256, z: -1.2804903}
---- !u!114 &6389220712404415871
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 725399279571179387}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f4b0c4e34114b9cb25f2fa9cb4f3de0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RecoilController
-  lowRecoilShotCount: 3
-  lowRecoilPerShot: 0.35
-  maxRecoilPerShot: 1.2
-  recoilIncreasePerShot: 0.15
-  aimingRecoilMultiplier: 0.7
-  recoverySpeed: 8

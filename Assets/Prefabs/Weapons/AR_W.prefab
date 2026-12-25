@@ -13375,6 +13375,31 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &6389220712404415872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4823157856265284816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f4b0c4e34114b9cb25f2fa9cb4f3de0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RecoilController
+  lowRecoilShotCount: 4
+  lowRecoilPerShot: 0.6
+  maxRecoilPerShot: 1
+  recoilIncreasePerShot: 0.15
+  horizontalFixedOffsets:
+  - 0.1
+  - -0.15
+  - 0.2
+  - -0.05
+  - 0.1
+  horizontalRandomMaxAngle: 0.2
+  aimingRecoilMultiplier: 1
+  recoverySpeed: 8
 --- !u!1 &4825851272785881809
 GameObject:
   m_ObjectHideFlags: 0
@@ -15372,21 +15397,3 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8743184195821538112}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6389220712404415872
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4823157856265284816}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f4b0c4e34114b9cb25f2fa9cb4f3de0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RecoilController
-  lowRecoilShotCount: 3
-  lowRecoilPerShot: 0.35
-  maxRecoilPerShot: 1.2
-  recoilIncreasePerShot: 0.15
-  aimingRecoilMultiplier: 0.7
-  recoverySpeed: 8

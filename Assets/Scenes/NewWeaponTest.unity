@@ -316,7 +316,7 @@ MonoBehaviour:
   mouseSensitivityX: 0.5
   mouseSensitivityY: 0.5
   minPitch: -70
-  macPitch: 70
+  maxPitch: 70
   crouchCameraOffset: 1
 --- !u!1 &136281020
 GameObject:
@@ -848,7 +848,7 @@ MonoBehaviour:
   jumpSound: {fileID: 8300000, guid: 80d4ea7778bc3d9459d9fcea672afcee, type: 3}
   landSound: {fileID: 8300000, guid: 3e10d68c7f7aa854694549c916e8ba46, type: 3}
   landSoundMinAirTime: 0.3
-  weapon: {fileID: 4479822926370761967}
+  weapon: {fileID: 4479822926370761969}
   walkSpread: 10
   runSpread: 20
   airSpread: 30
@@ -6472,10 +6472,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: AR_X
       objectReference: {fileID: 0}
-    - target: {fileID: 4882661773949736092, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
-      propertyPath: CrossCenterImgOn
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.12
@@ -6515,14 +6511,6 @@ PrefabInstance:
     - target: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6389220712404415871, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
-      propertyPath: recoverySpeed
-      value: 16
-      objectReference: {fileID: 0}
-    - target: {fileID: 6389220712404415871, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
-      propertyPath: aimingRecoilMultiplier
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6847640133511180971, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
       propertyPath: bulletPool
@@ -8822,7 +8810,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5993486195439512282, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
   m_PrefabInstance: {fileID: 3029320151298011598}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4479822926370761967 stripped
+--- !u!114 &4479822926370761969 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6847640133511180971, guid: ad935a219a08a5749983a8f8720da87e, type: 3}
   m_PrefabInstance: {fileID: 3029320151298011598}

@@ -516,7 +516,7 @@ MonoBehaviour:
   range: 300
   originRate: 0.12
   semiRate: 0.2
-  aimingSpreadFactor: 3
+  aimingSpreadFactor: 4
   bulletForce: 150
   bulletMag: 30
   viewCamera: {fileID: 0}
@@ -553,7 +553,7 @@ MonoBehaviour:
   - {fileID: 613583901949005287}
   - {fileID: 2352500377180298903}
   CrossCenterImgOn: 1
-  spreadMultiplier: 1
+  spreadMultiplier: 1.1
 --- !u!82 &8629589514027574387
 AudioSource:
   m_ObjectHideFlags: 0
@@ -651,6 +651,34 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &6389220712404415873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1291319192162256862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f4b0c4e34114b9cb25f2fa9cb4f3de0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RecoilController
+  lowRecoilShotCount: 3
+  lowRecoilPerShot: 0.7
+  maxRecoilPerShot: 1.5
+  recoilIncreasePerShot: 0.2
+  horizontalFixedOffsets:
+  - 0.15
+  - -0.25
+  - -0.3
+  - 0.2
+  - 0.1
+  - -0.4
+  - -0.35
+  - 0.3
+  horizontalRandomMaxAngle: 0.4
+  aimingRecoilMultiplier: 1
+  recoverySpeed: 8
 --- !u!1 &1319571199018700053
 GameObject:
   m_ObjectHideFlags: 0
@@ -4280,21 +4308,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4486768735170741552, guid: 2e78180703b725542b83422d904ced4d, type: 3}
   m_PrefabInstance: {fileID: 5427327555261130295}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &6389220712404415873
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1291319192162256862}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f4b0c4e34114b9cb25f2fa9cb4f3de0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RecoilController
-  lowRecoilShotCount: 3
-  lowRecoilPerShot: 0.35
-  maxRecoilPerShot: 1.2
-  recoilIncreasePerShot: 0.15
-  aimingRecoilMultiplier: 0.7
-  recoverySpeed: 8
