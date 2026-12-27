@@ -1,4 +1,4 @@
-using JetBrains.Annotations;
+ï»¿using JetBrains.Annotations;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections;
@@ -28,102 +28,102 @@ public class Weapon_AutomaticGun : MonoBehaviour
     public Animator animator;
     public AudioSource audioSource;
 
-    [Header("ÎäÆ÷²¿¼şÎ»ÖÃ")]
-    [Tooltip("×Óµ¯·¢ÉäÎ»ÖÃ")] public Transform shootPoint;
-    [Tooltip("×Óµ¯ÌØĞ§Î»ÖÃ")] public Transform bulletVFXPoint;
-    [Tooltip("×Óµ¯Å×¿ÇÎ»ÖÃ")] public Transform casingBulletSpawnPoint;
-    [NonSerialized][Tooltip("Ç¹ĞµÄ¬ÈÏÎ»ÖÃ")] public Vector3 defaultPosition;
-    [Tooltip("Ç¹ĞµÃé×¼Î»ÖÃ")] public Vector3 aimingPosition = new Vector3(0, -0.1f , 0);
+    [Header("æ­¦å™¨éƒ¨ä»¶ä½ç½®")]
+    [Tooltip("å­å¼¹å‘å°„ä½ç½®")] public Transform shootPoint;
+    [Tooltip("å­å¼¹ç‰¹æ•ˆä½ç½®")] public Transform bulletVFXPoint;
+    [Tooltip("å­å¼¹æŠ›å£³ä½ç½®")] public Transform casingBulletSpawnPoint;
+    [NonSerialized][Tooltip("æªæ¢°é»˜è®¤ä½ç½®")] public Vector3 defaultPosition;
+    [Tooltip("æªæ¢°ç„å‡†ä½ç½®")] public Vector3 aimingPosition = new Vector3(0, -0.1f , 0);
 
-    [Header("ÒôÆµ")]
-    [Tooltip("¿ª»ğÒôĞ§")] public AudioClip shootSound; 
-    [Tooltip("´øÏûÒôÆ÷¿ª»ğÒôĞ§")] public AudioClip silencerShootSound; 
-    [Tooltip("»»µ¯ÒôĞ§")] public AudioClip reloadSoundAmmotLeft;  
-    [Tooltip("¿Õ²Ö»»µ¯ÒôĞ§")] public AudioClip reloadSoundOutOfAmmo; 
-    [Tooltip("Ãé×¼ÒôĞ§")] public AudioClip aimSound;
+    [Header("éŸ³é¢‘")]
+    [Tooltip("å¼€ç«éŸ³æ•ˆ")] public AudioClip shootSound; 
+    [Tooltip("å¸¦æ¶ˆéŸ³å™¨å¼€ç«éŸ³æ•ˆ")] public AudioClip silencerShootSound; 
+    [Tooltip("æ¢å¼¹éŸ³æ•ˆ")] public AudioClip reloadSoundAmmotLeft;  
+    [Tooltip("ç©ºä»“æ¢å¼¹éŸ³æ•ˆ")] public AudioClip reloadSoundOutOfAmmo; 
+    [Tooltip("ç„å‡†éŸ³æ•ˆ")] public AudioClip aimSound;
 
-    [Header("ÌØĞ§")]
-    [Tooltip("Ç¹¿Ú»ğ¹â")] public Light muzzleflashLight;
-    [Tooltip("»ğÑæÁ£×ÓÌØĞ§")] public ParticleSystem muzzlePartic;
-    [Tooltip("»ğĞÇÁ£×ÓÌØĞ§")] public ParticleSystem sparkPartic;
-    public float lightDuration = 0.02f;//µÆ¹â³ÖĞøÊ±¼ä
-    //»ğ¹âÉ¢²¼Çø¼ä
+    [Header("ç‰¹æ•ˆ")]
+    [Tooltip("æªå£ç«å…‰")] public Light muzzleflashLight;
+    [Tooltip("ç«ç„°ç²’å­ç‰¹æ•ˆ")] public ParticleSystem muzzlePartic;
+    [Tooltip("ç«æ˜Ÿç²’å­ç‰¹æ•ˆ")] public ParticleSystem sparkPartic;
+    public float lightDuration = 0.02f;//ç¯å…‰æŒç»­æ—¶é—´
+    //ç«å…‰æ•£å¸ƒåŒºé—´
     private int minSparkEmission = 1;
     private int maxSparkEmission = 7;
 
-    [Header("×Óµ¯")]
-    [Tooltip("×Óµ¯Ô¤ÖÆÌå")] public GameObject bulletPrefab;
-    [Tooltip("×Óµ¯¿ÇÔ¤ÖÆÌå")] public GameObject casingPrefab;
-    [Tooltip("×Óµ¯¶ÔÏó³Ø")] public ObjectPool bulletPool;
-    [Tooltip("×Óµ¯¿Ç¶ÔÏó³Ø")] public ObjectPool casingPool;
+    [Header("å­å¼¹")]
+    [Tooltip("å­å¼¹é¢„åˆ¶ä½“")] public GameObject bulletPrefab;
+    [Tooltip("å­å¼¹å£³é¢„åˆ¶ä½“")] public GameObject casingPrefab;
+    [Tooltip("å­å¼¹å¯¹è±¡æ± ")] public ObjectPool bulletPool;
+    [Tooltip("å­å¼¹å£³å¯¹è±¡æ± ")] public ObjectPool casingPool;
 
-    //¶¯»­×´Ì¬ID:°Ñ¶¯»­×´Ì¬Ãû×Ö×Ö·û´®×ªÎª¹şÏ£Öµ£¬±ÜÃâÃ¿´Îµ÷ÓÃÊ±ÖØ¸´´«×Ö·û´®Ôö¼Ó¿ªÏú
-    [NonSerialized][Tooltip("ÇĞÇ¹¶¯»­")] public int takeOutHash;
-    [NonSerialized][Tooltip("¿ª»ğ¶¯»­")] public int fireHash;
-    [NonSerialized][Tooltip("»»µ¯¶¯»­")] public int reloadAmmoLeftHash;
-    [NonSerialized][Tooltip("¿Õ²Ö»»µ¯¶¯»­")] public int reloadOutOfAmmoHash;
-    [NonSerialized][Tooltip("¼ìÊÓ¶¯»­")] public int inspectHash;
-    [NonSerialized][Tooltip("¼ìÊÓ¶¯»­TriggerÖµ")] public int inspectTriggerHash;
-    [NonSerialized][Tooltip("ĞĞ×ß¶¯»­BoolÖµ")] public int walkBoolHash;
-    [NonSerialized][Tooltip("±¼ÅÜ¶¯»­BoolÖµ")] public int runBoolHash;
-    [NonSerialized][Tooltip("½øÈëÃé×¼¶¯»­")] public int aimInHash;
-    [NonSerialized][Tooltip("ÍË³öÃé×¼¶¯»­")] public int aimOutHash;
-    [NonSerialized][Tooltip("Ãé×¼Éä»÷¶¯»­")] public int aimFireHash;
-    [NonSerialized][Tooltip("Ãé×¼BoolÖµ")] public int aimBoolHash;
+    //åŠ¨ç”»çŠ¶æ€ID:æŠŠåŠ¨ç”»çŠ¶æ€åå­—å­—ç¬¦ä¸²è½¬ä¸ºå“ˆå¸Œå€¼ï¼Œé¿å…æ¯æ¬¡è°ƒç”¨æ—¶é‡å¤ä¼ å­—ç¬¦ä¸²å¢åŠ å¼€é”€
+    [NonSerialized][Tooltip("åˆ‡æªåŠ¨ç”»")] public int takeOutHash;
+    [NonSerialized][Tooltip("å¼€ç«åŠ¨ç”»")] public int fireHash;
+    [NonSerialized][Tooltip("æ¢å¼¹åŠ¨ç”»")] public int reloadAmmoLeftHash;
+    [NonSerialized][Tooltip("ç©ºä»“æ¢å¼¹åŠ¨ç”»")] public int reloadOutOfAmmoHash;
+    [NonSerialized][Tooltip("æ£€è§†åŠ¨ç”»")] public int inspectHash;
+    [NonSerialized][Tooltip("æ£€è§†åŠ¨ç”»Triggerå€¼")] public int inspectTriggerHash;
+    [NonSerialized][Tooltip("è¡Œèµ°åŠ¨ç”»Boolå€¼")] public int walkBoolHash;
+    [NonSerialized][Tooltip("å¥”è·‘åŠ¨ç”»Boolå€¼")] public int runBoolHash;
+    [NonSerialized][Tooltip("è¿›å…¥ç„å‡†åŠ¨ç”»")] public int aimInHash;
+    [NonSerialized][Tooltip("é€€å‡ºç„å‡†åŠ¨ç”»")] public int aimOutHash;
+    [NonSerialized][Tooltip("ç„å‡†å°„å‡»åŠ¨ç”»")] public int aimFireHash;
+    [NonSerialized][Tooltip("ç„å‡†Boolå€¼")] public int aimBoolHash;
 
-    [Header("¼üÎ»ÉèÖÃ")]
-    [Tooltip("»»µ¯")] public KeyCode reloadInput = KeyCode.R;
-    [Tooltip("ÇĞ»»Éä»÷Ä£Ê½")] public KeyCode changeShootModeInput = KeyCode.B;
-    [Tooltip("¼ìÊÓÎäÆ÷")] public KeyCode inspectInput = KeyCode.Y;
+    [Header("é”®ä½è®¾ç½®")]
+    [Tooltip("æ¢å¼¹")] public KeyCode reloadInput = KeyCode.R;
+    [Tooltip("åˆ‡æ¢å°„å‡»æ¨¡å¼")] public KeyCode changeShootModeInput = KeyCode.B;
+    [Tooltip("æ£€è§†æ­¦å™¨")] public KeyCode inspectInput = KeyCode.Y;
 
-    [Header("Ç¹ĞµÊôĞÔ")]
-    [Tooltip("ÎäÆ÷ÀàĞÍ")] public bool IS_AUTORIFLE;//ÊÇ·ñÊÇÈ«×Ô¶¯ÎäÆ÷
-    [Tooltip("ÊÇ·ñÓĞÏûÒôÆ÷")] public bool HAS_SILENCER;
-    [Tooltip("Éä³Ì")] public float range = 300f;
-    [Tooltip("Éä»÷¼ä¸ô")] private float fireRate;
-    [NonSerialized][Tooltip("ÏÂÒ»´ÎÔÊĞí¿ª»ğµÄÊ±¼ä£¨ÑüÉäÓëÃé×¼¿ª»ğ¹²ÓÃ£©")] public float nextFireTime;
-    [Tooltip("³õÊ¼Éä»÷¼ä¸ô")] public float originRate = 0.12f;
-    [Tooltip("°ë×Ô¶¯Éä»÷¼ä¸ô")] public float semiRate = 0.2f;
-    [Tooltip("Ãé×¼Ê±µÄÉä»÷Îó²î")] public float aimingSpreadFactor = 3f; 
-    [Tooltip("×Óµ¯·¢ÉäµÄÁ¦")] public float bulletForce = 150f;
-    [Tooltip("µ¯¼Ğ×Óµ¯ÉÏÏŞ")] public int bulletMag = 30;
-    [NonSerialized][Tooltip("µ±Ç°µ¯¼ĞÊ£Óà×Óµ¯")] public int currentBullet;
-    [Tooltip("±¸µ¯ÊıÁ¿")] private int extraBullet;
+    [Header("æªæ¢°å±æ€§")]
+    [Tooltip("æ­¦å™¨ç±»å‹")] public bool IS_AUTORIFLE;//æ˜¯å¦æ˜¯å…¨è‡ªåŠ¨æ­¦å™¨
+    [Tooltip("æ˜¯å¦æœ‰æ¶ˆéŸ³å™¨")] public bool HAS_SILENCER;
+    [Tooltip("å°„ç¨‹")] public float range = 300f;
+    [Tooltip("å°„å‡»é—´éš”")] private float fireRate;
+    [NonSerialized][Tooltip("ä¸‹ä¸€æ¬¡å…è®¸å¼€ç«çš„æ—¶é—´ï¼ˆè…°å°„ä¸ç„å‡†å¼€ç«å…±ç”¨ï¼‰")] public float nextFireTime;
+    [Tooltip("åˆå§‹å°„å‡»é—´éš”")] public float originRate = 0.12f;
+    [Tooltip("åŠè‡ªåŠ¨å°„å‡»é—´éš”")] public float semiRate = 0.2f;
+    [Tooltip("ç„å‡†æ—¶çš„å°„å‡»è¯¯å·®")] public float aimingSpreadFactor = 3f; 
+    [Tooltip("å­å¼¹å‘å°„çš„åŠ›")] public float bulletForce = 150f;
+    [Tooltip("å¼¹å¤¹å­å¼¹ä¸Šé™")] public int bulletMag = 30;
+    [NonSerialized][Tooltip("å½“å‰å¼¹å¤¹å‰©ä½™å­å¼¹")] public int currentBullet;
+    [Tooltip("å¤‡å¼¹æ•°é‡")] private int extraBullet;
 
-    [Header("Ãé×¼ÊÓÒ°")]
-    [Tooltip("Çı¶¯Ö÷Ïà»úµÄCinemachineĞéÄâÏà»ú")] public CinemachineCamera viewCamera;
-    [Tooltip("Ä¬ÈÏÊÓÒ°´óĞ¡")] public float normalFieldOfView = 60f;
-    [Tooltip("Ãé×¼Ê±µÄÊÓÒ°´óĞ¡")] public float aimingFieldOfView = 40f;
-    [Tooltip("ÊÓÒ°¹ı¶ÉµÄÆ½»¬Ê±¼ä")] public float fieldOfViewSmoothTime = 0.1f;
-    private float targetFieldOfView;//µ±Ç°ÊÓÒ°¹ı¶ÉµÄÄ¿±êÖµ
-    private float fieldOfViewVelocity;//SmoothDampÊ¹ÓÃµÄËÙ¶È»º´æ
+    [Header("ç„å‡†è§†é‡")]
+    [Tooltip("é©±åŠ¨ä¸»ç›¸æœºçš„Cinemachineè™šæ‹Ÿç›¸æœº")] public CinemachineCamera viewCamera;
+    [Tooltip("é»˜è®¤è§†é‡å¤§å°")] public float normalFieldOfView = 60f;
+    [Tooltip("ç„å‡†æ—¶çš„è§†é‡å¤§å°")] public float aimingFieldOfView = 40f;
+    [Tooltip("è§†é‡è¿‡æ¸¡çš„å¹³æ»‘æ—¶é—´")] public float fieldOfViewSmoothTime = 0.1f;
+    private float targetFieldOfView;//å½“å‰è§†é‡è¿‡æ¸¡çš„ç›®æ ‡å€¼
+    private float fieldOfViewVelocity;//SmoothDampä½¿ç”¨çš„é€Ÿåº¦ç¼“å­˜ 
 
-    [Header("Éä»÷¼ì²â")]
-    [Tooltip("×¼ĞÇÉäÏß¼ì²âµÄLayer²ã")] public LayerMask aimMask;
+    [Header("å°„å‡»æ£€æµ‹")]
+    [Tooltip("å‡†æ˜Ÿå°„çº¿æ£€æµ‹çš„Layerå±‚")] public LayerMask aimMask;
 
-    [Header("Ç¹Ğµ×´Ì¬")]
-    [Tooltip("×´Ì¬Ã¶¾Ù")]public WeaponState state;
-    [Tooltip("ÊÇ·ñ´¦ÓÚÃé×¼×´Ì¬£¨ÓÒ¼üÇĞ»»£©")] public bool isAiming;
-    [Tooltip("Éä»÷Ä£Ê½")]public ShootMode shootMode;
-    private string shootModeName;//Éä»÷Ä£Ê½¶ÔÓ¦ÖĞÎÄÃû³Æ
-    public bool onReloadFinished = false;//ÅĞ¶Ï»»µ¯¶¯»­ÊÇ·ñ²¥·ÅÍê±ÏµÄ±ê¼ÇÎ»
+    [Header("æªæ¢°çŠ¶æ€")]
+    [Tooltip("çŠ¶æ€æšä¸¾")]public WeaponState state;
+    [Tooltip("æ˜¯å¦å¤„äºç„å‡†çŠ¶æ€ï¼ˆå³é”®åˆ‡æ¢ï¼‰")] public bool isAiming;
+    [Tooltip("å°„å‡»æ¨¡å¼")]public ShootMode shootMode;
+    private string shootModeName;//å°„å‡»æ¨¡å¼å¯¹åº”ä¸­æ–‡åç§°
+    public bool onReloadFinished = false;//åˆ¤æ–­æ¢å¼¹åŠ¨ç”»æ˜¯å¦æ’­æ”¾å®Œæ¯•çš„æ ‡è®°ä½
     
-    //½«¼ì²â¿ª»ğÊäÈëÉèÎªÖ»¶ÁÊôĞÔ£¬UpdateÊ±£¬Ã¿Ö¡¶¼»áÖØĞÂGetÒ»´ÎShootInput£¬ÊµÏÖÃ¿Ö¡ÅĞ¶ÏÊÇ·ñÊäÈë
-    private bool ShootInput => shootMode == ShootMode.Auto ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0);//¸ù¾İµ±Ç°Éä»÷Ä£Ê½¶ÁÈ¡¿ª»ğÊäÈë£ºÈ«×Ô¶¯°´×¡Á¬·¢£¬°ë×Ô¶¯°´ÏÂµ¥·¢
+    //å°†æ£€æµ‹å¼€ç«è¾“å…¥è®¾ä¸ºåªè¯»å±æ€§ï¼ŒUpdateæ—¶ï¼Œæ¯å¸§éƒ½ä¼šé‡æ–°Getä¸€æ¬¡ShootInputï¼Œå®ç°æ¯å¸§åˆ¤æ–­æ˜¯å¦è¾“å…¥
+    private bool ShootInput => shootMode == ShootMode.Auto ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0);//æ ¹æ®å½“å‰å°„å‡»æ¨¡å¼è¯»å–å¼€ç«è¾“å…¥ï¼šå…¨è‡ªåŠ¨æŒ‰ä½è¿å‘ï¼ŒåŠè‡ªåŠ¨æŒ‰ä¸‹å•å‘
 
-    [Header("×¼ĞÇ")]
-    [Tooltip("×¼ĞÇ¿ØÖÆÆ÷")] public CrosshairController crosshair;
+    [Header("å‡†æ˜Ÿ")]
+    [Tooltip("å‡†æ˜Ÿæ§åˆ¶å™¨")] public CrosshairController crosshair;
 
-    [Header("ºó×øÁ¦")]
-    [Tooltip("ºó×øÁ¦¿ØÖÆÆ÷£¨Î´°ó¶¨Ê±×Ô¶¯»ñÈ¡Í¬Ò»ÎïÌåÉÏµÄ×é¼ş£©")] public RecoilController recoil;
+    [Header("åååŠ›")]
+    [Tooltip("åååŠ›æ§åˆ¶å™¨ï¼ˆæœªç»‘å®šæ—¶è‡ªåŠ¨è·å–åŒä¸€ç‰©ä½“ä¸Šçš„ç»„ä»¶ï¼‰")] public RecoilController recoil;
 
     [Header("UI")]
-    [Tooltip("×Óµ¯ÊıÁ¿")] public TMP_Text ammoTextUI;
-    [Tooltip("Éä»÷Ä£Ê½")] public TMP_Text shootModeTextUI;
+    [Tooltip("å­å¼¹æ•°é‡")] public TMP_Text ammoTextUI;
+    [Tooltip("å°„å‡»æ¨¡å¼")] public TMP_Text shootModeTextUI;
 
-    public bool FireRequested { get; set; }//»º´æµÄÇáµã¿ª»ğÇëÇó£¬ÓÉFireStateÏûºÄ
+    public bool FireRequested { get; set; }//ç¼“å­˜çš„è½»ç‚¹å¼€ç«è¯·æ±‚ï¼Œç”±FireStateæ¶ˆè€—
 
-    //×´Ì¬»ú
+    //çŠ¶æ€æœº
     public StateMachine<Weapon_AutomaticGun> StateMachine {  get; private set; }
     public FireState FireState { get; private set; }
     public WeaponIdleState IdleState { get; private set; }
@@ -137,13 +137,13 @@ public class Weapon_AutomaticGun : MonoBehaviour
         animator = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
 
-        //Î´ÔÚInspector°ó¶¨Ê±×Ô¶¯»ñÈ¡Í¬Ò»ÎïÌåÉÏµÄ×¼ĞÇ¿ØÖÆÆ÷
+        //æœªåœ¨Inspectorç»‘å®šæ—¶è‡ªåŠ¨è·å–åŒä¸€ç‰©ä½“ä¸Šçš„å‡†æ˜Ÿæ§åˆ¶å™¨
         if (crosshair == null) crosshair = GetComponent<CrosshairController>();
 
-        //Î´ÔÚInspector°ó¶¨Ê±×Ô¶¯»ñÈ¡Í¬Ò»ÎïÌåÉÏµÄºó×øÁ¦¿ØÖÆÆ÷
+        //æœªåœ¨Inspectorç»‘å®šæ—¶è‡ªåŠ¨è·å–åŒä¸€ç‰©ä½“ä¸Šçš„åååŠ›æ§åˆ¶å™¨
         if (recoil == null) recoil = GetComponent<RecoilController>();
 
-        //³õÊ¼»¯¶¯»­×´Ì¬ID
+        //åˆå§‹åŒ–åŠ¨ç”»çŠ¶æ€ID
         takeOutHash = Animator.StringToHash("take_out_weapon");
         fireHash = Animator.StringToHash("fire");
         reloadAmmoLeftHash = Animator.StringToHash("reload_ammo_left");
@@ -157,34 +157,34 @@ public class Weapon_AutomaticGun : MonoBehaviour
         aimFireHash = Animator.StringToHash("aim_fire");
         aimBoolHash = Animator.StringToHash("Aim");
 
-        //ÉäÏß¼ì²â²ã¶µµ×ÅÅ³ıPlayer²ã
+        //å°„çº¿æ£€æµ‹å±‚å…œåº•æ’é™¤Playerå±‚
         if (aimMask.value == 0) aimMask = ~(1 << LayerMask.NameToLayer("Player"));
 
-        //³õÊ¼»¯×Óµ¯ÊıÁ¿
+        //åˆå§‹åŒ–å­å¼¹æ•°é‡
         currentBullet = bulletMag;
         extraBullet = bulletMag * 5;
 
-        //Ä¬ÈÏ¹Ø±ÕÇ¹¿Ú»ğ¹â
+        //é»˜è®¤å…³é—­æªå£ç«å…‰
         muzzleflashLight.enabled = false;
 
-        //¸ù¾İÎäÆ÷ÀàĞÍ³õÊ¼»¯Éä»÷Ä£Ê½
+        //æ ¹æ®æ­¦å™¨ç±»å‹åˆå§‹åŒ–å°„å‡»æ¨¡å¼
         if (IS_AUTORIFLE)
         {
             shootMode = ShootMode.Auto;
-            shootModeName = "È«×Ô¶¯";
+            shootModeName = "å…¨è‡ªåŠ¨";
             fireRate = originRate;
         }
         else
         {
             shootMode = ShootMode.Semi;
-            shootModeName = "°ë×Ô¶¯";
+            shootModeName = "åŠè‡ªåŠ¨";
             fireRate = semiRate;
         }
 
-        //»ñÈ¡Ç¹Ğµ³õÊ¼Î»ÖÃ
+        //è·å–æªæ¢°åˆå§‹ä½ç½®
         defaultPosition = transform.localPosition;
 
-        //»ñÈ¡Çı¶¯Ö÷Ïà»úµÄĞéÄâÏà»ú£¬ÊÓÒ°³õÊ¼±£³ÖÄ¬ÈÏ´óĞ¡
+        //è·å–é©±åŠ¨ä¸»ç›¸æœºçš„è™šæ‹Ÿç›¸æœºï¼Œè§†é‡åˆå§‹ä¿æŒé»˜è®¤å¤§å°
         if (viewCamera == null) viewCamera = FindFirstObjectByType<CinemachineCamera>();
         targetFieldOfView = normalFieldOfView;
     }
@@ -200,27 +200,27 @@ public class Weapon_AutomaticGun : MonoBehaviour
         AimState = new AimState(this);
         AimFireState = new AimFireState(this);
 
-        StateMachine.ChangeState(IdleState);//ÉèÖÃÄ¬ÈÏ×´Ì¬ÎªIdle
-        UpdateAmmoUI();//¸üĞÂUI
+        StateMachine.ChangeState(IdleState);//è®¾ç½®é»˜è®¤çŠ¶æ€ä¸ºIdle
+        UpdateAmmoUI();//æ›´æ–°UI
     }
 
     // Update is called once per frame
     void Update()
     {
-        //Éä»÷Ä£Ê½ÅĞ¶Ï
+        //å°„å‡»æ¨¡å¼åˆ¤æ–­
         if (IS_AUTORIFLE)
         {
             if (Input.GetKeyDown(changeShootModeInput))
             {
-                shootMode = shootMode == ShootMode.Auto ? ShootMode.Semi : ShootMode.Auto;//¸ù¾İµ±Ç°Ä£Ê½×Ô¶¯ÇĞ»»ÎªÁíÒ»ÖÖ
-                shootModeName = shootMode == ShootMode.Auto ? "È«×Ô¶¯" : "°ë×Ô¶¯";//¸ù¾İµ±Ç°Ä£Ê½Æ¥ÅäÖĞÎÄÃû
-                fireRate = shootMode == ShootMode.Auto ? originRate : semiRate;//¸ù¾İµ±Ç°Ä£Ê½Æ¥ÅäÉäËÙ
+                shootMode = shootMode == ShootMode.Auto ? ShootMode.Semi : ShootMode.Auto;//æ ¹æ®å½“å‰æ¨¡å¼è‡ªåŠ¨åˆ‡æ¢ä¸ºå¦ä¸€ç§
+                shootModeName = shootMode == ShootMode.Auto ? "å…¨è‡ªåŠ¨" : "åŠè‡ªåŠ¨";//æ ¹æ®å½“å‰æ¨¡å¼åŒ¹é…ä¸­æ–‡å
+                fireRate = shootMode == ShootMode.Auto ? originRate : semiRate;//æ ¹æ®å½“å‰æ¨¡å¼åŒ¹é…å°„é€Ÿ
 
-                UpdateAmmoUI();//¸üĞÂUI
+                UpdateAmmoUI();//æ›´æ–°UI
             }
         }
 
-        //ÇĞÇ¹/»»µ¯¶¯»­Ëø¶¨ÆÚ¼äºöÂÔÓÒ¼ü£¬ÆäËûÊ±¼äÓÒ¼üÇĞ»»Ãé×¼£¬Ãé×¼ÖĞÔÙ´Îµã»÷ÓÒ¼üÍË³öÃé×¼
+        //åˆ‡æª/æ¢å¼¹åŠ¨ç”»é”å®šæœŸé—´å¿½ç•¥å³é”®ï¼Œå…¶ä»–æ—¶é—´å³é”®åˆ‡æ¢ç„å‡†ï¼Œç„å‡†ä¸­å†æ¬¡ç‚¹å‡»å³é”®é€€å‡ºç„å‡†
         bool aimInputLocked = animator.GetCurrentAnimatorStateInfo(0).shortNameHash == takeOutHash ||
                               StateMachine.CurrentState == ReloadState;
         if (!aimInputLocked && Input.GetMouseButtonDown(1))
@@ -228,37 +228,37 @@ public class Weapon_AutomaticGun : MonoBehaviour
             isAiming = !isAiming;
         }
 
-        //×´Ì¬ÅĞ¶Ï
-        if (animator.GetCurrentAnimatorStateInfo(0).shortNameHash == takeOutHash)//ÇĞÇ¹¶¯»­Î´²¥·ÅÍê±ÏÊ±Ëø¶¨×´Ì¬£¬ÈÎºÎ×´Ì¬¶¼²»ÄÜ´ò¶Ï
+        //çŠ¶æ€åˆ¤æ–­
+        if (animator.GetCurrentAnimatorStateInfo(0).shortNameHash == takeOutHash)//åˆ‡æªåŠ¨ç”»æœªæ’­æ”¾å®Œæ¯•æ—¶é”å®šçŠ¶æ€ï¼Œä»»ä½•çŠ¶æ€éƒ½ä¸èƒ½æ‰“æ–­
         {
             state = WeaponState.Idle;
         }
-        else if (StateMachine.CurrentState == ReloadState)//»»µ¯ÆÚ¼äËø¶¨×´Ì¬£¬²»ÏìÓ¦¿ª»ğ/Ãé×¼µÈÊäÈë
+        else if (StateMachine.CurrentState == ReloadState)//æ¢å¼¹æœŸé—´é”å®šçŠ¶æ€ï¼Œä¸å“åº”å¼€ç«/ç„å‡†ç­‰è¾“å…¥
         {
             state = WeaponState.Reload;
         }
         else if (extraBullet > 0 && currentBullet < bulletMag &&
-            (Input.GetKeyDown(reloadInput) || currentBullet == 0))//»»µ¯ÊäÈëÓÅÏÈ¼¶×î¸ß
+            (Input.GetKeyDown(reloadInput) || currentBullet == 0))//æ¢å¼¹è¾“å…¥ä¼˜å…ˆçº§æœ€é«˜
         {
             state = WeaponState.Reload;
         }
-        else if (currentBullet > 0 && (ShootInput || FireRequested))//Éä»÷
+        else if (currentBullet > 0 && (ShootInput || FireRequested))//å°„å‡»
         {
-            if (Input.GetMouseButtonDown(0)) FireRequested = true;//»º´æÕâ´Îµã»÷£¬ÀäÈ´ÖĞËÉ¿ªÒ²²»»á¶ªÊ§
-            if (isAiming)//¿ª¾µÉä»÷
+            if (Input.GetMouseButtonDown(0)) FireRequested = true;//ç¼“å­˜è¿™æ¬¡ç‚¹å‡»ï¼Œå†·å´ä¸­æ¾å¼€ä¹Ÿä¸ä¼šä¸¢å¤±
+            if (isAiming)//å¼€é•œå°„å‡»
             {
                 state = WeaponState.AimFire;
             }
             else
             {
-                state = WeaponState.Fire;//ÑüÉä
+                state = WeaponState.Fire;//è…°å°„
             }
         }
-        else if (isAiming)//¿ª¾µ
+        else if (isAiming)//å¼€é•œ
         {
             state = WeaponState.Aim;
         }
-        else if (Input.GetKeyDown(inspectInput) || StateMachine.CurrentState == InspectState)//¼ìÊÓ(¼ìÊÓ¶¯»­ÆÚ¼äËø¶¨£¬±ÜÃâ±»Idle¸²¸Ç£¬µ«¿ÉÒÔ±»Éä»÷¡¢»»µ¯¡¢Ãé×¼´ò¶Ï£©
+        else if (Input.GetKeyDown(inspectInput) || StateMachine.CurrentState == InspectState)//æ£€è§†(æ£€è§†åŠ¨ç”»æœŸé—´é”å®šï¼Œé¿å…è¢«Idleè¦†ç›–ï¼Œä½†å¯ä»¥è¢«å°„å‡»ã€æ¢å¼¹ã€ç„å‡†æ‰“æ–­ï¼‰
         {
             state = WeaponState.Inspect;
         }
@@ -267,75 +267,75 @@ public class Weapon_AutomaticGun : MonoBehaviour
             state = WeaponState.Idle;
         }
 
-        StateMachine.Update();//¸üĞÂ×´Ì¬»ú
+        StateMachine.Update();//æ›´æ–°çŠ¶æ€æœº
 
-        //ËÉ¿ªÃé×¼ºóÁ¢¼´°ÑÊÓÒ°Ä¿±ê»Ö¸´ÎªÄ¬ÈÏÖµ£¬¸²¸Ç»»µ¯¡¢¿ª»ğµÈ´ò¶ÏÃé×¼µÄÍË³öÂ·¾¶
+        //æ¾å¼€ç„å‡†åç«‹å³æŠŠè§†é‡ç›®æ ‡æ¢å¤ä¸ºé»˜è®¤å€¼ï¼Œè¦†ç›–æ¢å¼¹ã€å¼€ç«ç­‰æ‰“æ–­ç„å‡†çš„é€€å‡ºè·¯å¾„
         if (!isAiming) targetFieldOfView = normalFieldOfView;
 
-        crosshair.UpdateCross(state == WeaponState.Aim || state == WeaponState.AimFire);//×¼ĞÇÀ©É¢¹ı¶É
-        UpdateFieldOfView();//Æ½»¬¹ı¶ÉĞéÄâÏà»úÊÓÒ°
+        crosshair.UpdateCross(state == WeaponState.Aim || state == WeaponState.AimFire);//å‡†æ˜Ÿæ‰©æ•£è¿‡æ¸¡
+        UpdateFieldOfView();//å¹³æ»‘è¿‡æ¸¡è™šæ‹Ÿç›¸æœºè§†é‡
     }
 
-    #region ¿ª»ğÏà¹Ø
+    #region å¼€ç«ç›¸å…³
     /// <summary>
-    /// ¿ª»ğÊ±µÄĞĞÎª£¨ÓÉ fire / aim_fire ¶¯»­ÊÂ¼şµ÷ÓÃ£©
+    /// å¼€ç«æ—¶çš„è¡Œä¸ºï¼ˆç”± fire / aim_fire åŠ¨ç”»äº‹ä»¶è°ƒç”¨ï¼‰
     /// </summary>
     public void OnFire()
     {
-        //²¥·ÅÒôĞ§
+        //æ’­æ”¾éŸ³æ•ˆ
         audioSource.clip = HAS_SILENCER ? silencerShootSound : shootSound;
         audioSource.Play();
 
-        //²¥·ÅÌØĞ§
-        StartCoroutine(MuzzleFlashLightOn());//¿ªÆôÇ¹¿Ú»ğ¹âĞ­³Ì
-        muzzlePartic.Emit(1);//·¢ÉäÒ»¸ö»ğÑæÁ£×Ó
-        sparkPartic.Emit(UnityEngine.Random.Range(minSparkEmission, maxSparkEmission));//·¢Éä»ğĞÇÁ£×Ó
+        //æ’­æ”¾ç‰¹æ•ˆ
+        StartCoroutine(MuzzleFlashLightOn());//å¼€å¯æªå£ç«å…‰åç¨‹
+        muzzlePartic.Emit(1);//å‘å°„ä¸€ä¸ªç«ç„°ç²’å­
+        sparkPartic.Emit(UnityEngine.Random.Range(minSparkEmission, maxSparkEmission));//å‘å°„ç«æ˜Ÿç²’å­
 
-        //Ã¿´ÎÊµ¼Ê¿ª»ğÍ¨Öªºó×øÁ¦¿ØÖÆÆ÷£¬¾µÍ·ÊÓ½ÇÓëÇ¹¿Ú°´Í¬Ò»ÀÛ¼Æ½Ç¶ÈÍ¬²½ÉÏÌ§
+        //æ¯æ¬¡å®é™…å¼€ç«é€šçŸ¥åååŠ›æ§åˆ¶å™¨ï¼Œé•œå¤´è§†è§’ä¸æªå£æŒ‰åŒä¸€ç´¯è®¡è§’åº¦åŒæ­¥ä¸ŠæŠ¬
         if (recoil != null) recoil.OnShotFired();
 
-        //ÉäÏß¼ì²â
+        //å°„çº¿æ£€æµ‹
         Shoot(out RaycastHit hit, out Vector3 shootDirection);
 
-        //×Óµ¯´ÓÇ¹¿Ú³ö·¢£¬Ãé×¼×¼ĞÇÉäÏßÉÏµÄÃüÖĞµã£¬±ÜÃâÇ¹¿ÚÆ«ÒÆµ¼ÖÂµ¯×Åµã¹Ì¶¨Æ«Àë×¼ĞÇ
-        Vector3 spawnPos = shootPoint.position;//×Óµ¯Éú³Éµã
-        Vector3 targetPos = hit.collider != null ? hit.point : spawnPos + shootDirection * range;//ÉäÏßÃüÖĞµã
-        Vector3 bulletDirection = (targetPos - spawnPos).normalized;//¼ÆËã´Ó×Óµ¯Éú³Éµãµ½ÉäÏßÃüÖĞµãµÄ×Óµ¯·ÉĞĞ·½Ïò
+        //å­å¼¹ä»æªå£å‡ºå‘ï¼Œç„å‡†å‡†æ˜Ÿå°„çº¿ä¸Šçš„å‘½ä¸­ç‚¹ï¼Œé¿å…æªå£åç§»å¯¼è‡´å¼¹ç€ç‚¹å›ºå®šåç¦»å‡†æ˜Ÿ
+        Vector3 spawnPos = shootPoint.position;//å­å¼¹ç”Ÿæˆç‚¹
+        Vector3 targetPos = hit.collider != null ? hit.point : spawnPos + shootDirection * range;//å°„çº¿å‘½ä¸­ç‚¹
+        Vector3 bulletDirection = (targetPos - spawnPos).normalized;//è®¡ç®—ä»å­å¼¹ç”Ÿæˆç‚¹åˆ°å°„çº¿å‘½ä¸­ç‚¹çš„å­å¼¹é£è¡Œæ–¹å‘
 
-        //´Ó¶ÔÏó³ØÈ¡³ö×Óµ¯²¢°´ÕÕ·ÉĞĞ·½ÏòÊ©¼ÓÁ¦
+        //ä»å¯¹è±¡æ± å–å‡ºå­å¼¹å¹¶æŒ‰ç…§é£è¡Œæ–¹å‘æ–½åŠ åŠ›
         GameObject bullet = bulletPool.Get(spawnPos, Quaternion.LookRotation(bulletDirection));
         Rigidbody bulletRigidbody = bullet.GetComponent<Rigidbody>();
-        bulletRigidbody.useGravity = false;//½«×Óµ¯ÉèÎª²»ÊÜÖØÁ¦
-        bulletRigidbody.linearDamping = 0f;//½«×Óµ¯ËùÊÜ¿ÕÆø×èÁ¦ÉèÎªÁã£¬±ÜÃâ¸ÉÈÅ¼ÆËã³öµÄµ¯µÀ
+        bulletRigidbody.useGravity = false;//å°†å­å¼¹è®¾ä¸ºä¸å—é‡åŠ›
+        bulletRigidbody.linearDamping = 0f;//å°†å­å¼¹æ‰€å—ç©ºæ°”é˜»åŠ›è®¾ä¸ºé›¶ï¼Œé¿å…å¹²æ‰°è®¡ç®—å‡ºçš„å¼¹é“
         bulletRigidbody.linearVelocity = bulletDirection * bulletForce;
-        //´Ó¶ÔÏó³ØÈ¡³ö×Óµ¯¿Ç
+        //ä»å¯¹è±¡æ± å–å‡ºå­å¼¹å£³
         GameObject casing = casingPool.Get(casingBulletSpawnPoint.position);
 
         if (hit.collider != null)
         {
-            Debug.Log("ÃüÖĞÁË" + hit.transform.name);
+            Debug.Log("å‘½ä¸­äº†" + hit.transform.name);
         }
 
-        currentBullet--;//×Óµ¯Êı-1
-        FireRequested = false;//±¾´Îµã»÷ÒÑÏûºÄ
-        nextFireTime = Time.time + fireRate;//¿ª»ğºó£¬¸üĞÂÏÂ´Î¿ª»ğÊ±¼äÎª±¾´ÎÊ±¼ä¼ÓÉä»÷¼ä¸ô
-        UpdateAmmoUI();//¸üĞÂ×Óµ¯UI
+        currentBullet--;//å­å¼¹æ•°-1
+        FireRequested = false;//æœ¬æ¬¡ç‚¹å‡»å·²æ¶ˆè€—
+        nextFireTime = Time.time + fireRate;//å¼€ç«åï¼Œæ›´æ–°ä¸‹æ¬¡å¼€ç«æ—¶é—´ä¸ºæœ¬æ¬¡æ—¶é—´åŠ å°„å‡»é—´éš”
+        UpdateAmmoUI();//æ›´æ–°å­å¼¹UI
     }
 
     /// <summary>
-    ///¿ª»ğ£º´ÓÆÁÄ»ÖĞĞÄ·¢Éä´øÉ¢²¼µÄÉäÏß×öÃüÖĞ¼ì²â
+    ///å¼€ç«ï¼šä»å±å¹•ä¸­å¿ƒå‘å°„å¸¦æ•£å¸ƒçš„å°„çº¿åšå‘½ä¸­æ£€æµ‹
     /// </summary>
-    /// <param name="hit">hit±£´æÃüÖĞ¶ÔÏóĞÅÏ¢£¬hit.colliderÎªnull±íÊ¾Î´ÃüÖĞ</param>
-    /// <param name="shootDirection">ÉäÏß·¢Éä·½Ïò</param>
+    /// <param name="hit">hitä¿å­˜å‘½ä¸­å¯¹è±¡ä¿¡æ¯ï¼Œhit.colliderä¸ºnullè¡¨ç¤ºæœªå‘½ä¸­</param>
+    /// <param name="shootDirection">å°„çº¿å‘å°„æ–¹å‘</param>
     public void Shoot(out RaycastHit hit , out Vector3 shootDirection)
     {
         hit = default;
         Camera aimCamera = Camera.main;
 
-        //ÔÚ×¼ĞÇ¿ÕÏ¶·¶Î§ÄÚËæ»úÈ¡Ò»¸öÆÁÄ»µã£¬ÈÃ×Óµ¯ÂäµãÊ¼ÖÕÂäÔÚ×¼ĞÇ·¶Î§ÄÚ
+        //åœ¨å‡†æ˜Ÿç©ºéš™èŒƒå›´å†…éšæœºå–ä¸€ä¸ªå±å¹•ç‚¹ï¼Œè®©å­å¼¹è½ç‚¹å§‹ç»ˆè½åœ¨å‡†æ˜ŸèŒƒå›´å†…
         float spreadPixels = crosshair.GetCurrentSpreadPixels(state == WeaponState.AimFire, aimingSpreadFactor);
-        float angle = UnityEngine.Random.value * Mathf.PI * 2f;//Random.valueÈ¡[0, 1)µÄËæ»úÊı£¬³Ë2¦Ğ£¬µÃµ½[0, 2¦Ğ)µÄËæ»ú½Ç¶È£¬Ò²¾ÍÊÇËæ»úÑ¡Ò»¸ö·½Ïò
-        float radius = Mathf.Sqrt(UnityEngine.Random.value) * spreadPixels;//UnityEngine.Random.value È¡[0, 1) µÄËæ»úÊı£¬³ËÉÏspreadPixels¾ö¶¨Àë×¼ĞÇÖĞĞÄ¶àÔ¶£¬¿ªÆ½·½SqrtÊÇÎªÁËÈÃËæ»úµãÔÚÔ²ÄÚ°´Ãæ»ı¾ùÔÈ·Ö²¼£¨°ë¾¶Ô½Ğ¡µÄµØ·½¸ÅÂÊ°´Ãæ»ı±ÈÀıËõĞ¡£¬Âäµã²»»áÈ«¼·ÔÚÖĞĞÄ£©
+        float angle = UnityEngine.Random.value * Mathf.PI * 2f;//Random.valueå–[0, 1)çš„éšæœºæ•°ï¼Œä¹˜2Ï€ï¼Œå¾—åˆ°[0, 2Ï€)çš„éšæœºè§’åº¦ï¼Œä¹Ÿå°±æ˜¯éšæœºé€‰ä¸€ä¸ªæ–¹å‘
+        float radius = Mathf.Sqrt(UnityEngine.Random.value) * spreadPixels;//UnityEngine.Random.value å–[0, 1) çš„éšæœºæ•°ï¼Œä¹˜ä¸ŠspreadPixelså†³å®šç¦»å‡†æ˜Ÿä¸­å¿ƒå¤šè¿œï¼Œå¼€å¹³æ–¹Sqrtæ˜¯ä¸ºäº†è®©éšæœºç‚¹åœ¨åœ†å†…æŒ‰é¢ç§¯å‡åŒ€åˆ†å¸ƒï¼ˆåŠå¾„è¶Šå°çš„åœ°æ–¹æ¦‚ç‡æŒ‰é¢ç§¯æ¯”ä¾‹ç¼©å°ï¼Œè½ç‚¹ä¸ä¼šå…¨æŒ¤åœ¨ä¸­å¿ƒï¼‰
         Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
 
         Vector3 viewportPoint = new Vector3(
@@ -349,20 +349,20 @@ public class Weapon_AutomaticGun : MonoBehaviour
     }
 
     /// <summary>
-    /// ¿ªÆôÇ¹¿Ú»ğ¹â
+    /// å¼€å¯æªå£ç«å…‰
     /// </summary>
     /// <returns></returns>
     public IEnumerator MuzzleFlashLightOn()
     {
         muzzleflashLight.enabled = true;
-        yield return new WaitForSeconds(lightDuration);//¿ªÆôµÆ¹âºóµÈ´ı³ÖĞøÊ±¼ä½áÊø¹Ø±ÕµÆ¹â
+        yield return new WaitForSeconds(lightDuration);//å¼€å¯ç¯å…‰åç­‰å¾…æŒç»­æ—¶é—´ç»“æŸå…³é—­ç¯å…‰
         muzzleflashLight.enabled = false;
     }
     #endregion
 
-    #region ×Óµ¯ºÍÉä»÷Ä£Ê½Ïà¹Ø
+    #region å­å¼¹å’Œå°„å‡»æ¨¡å¼ç›¸å…³
     /// <summary>
-    /// ¸üĞÂ×Óµ¯ºÍÉä»÷Ä£Ê½UI
+    /// æ›´æ–°å­å¼¹å’Œå°„å‡»æ¨¡å¼UI
     /// </summary>
     public void UpdateAmmoUI()
     {
@@ -371,7 +371,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     }
 
     /// <summary>
-    /// »»×Óµ¯(ÓÉ¶¯»­ÊÂ¼şµ÷ÓÃ£©
+    /// æ¢å­å¼¹(ç”±åŠ¨ç”»äº‹ä»¶è°ƒç”¨ï¼‰
     /// </summary>
     public void Reload()
     {
@@ -389,14 +389,14 @@ public class Weapon_AutomaticGun : MonoBehaviour
             extraBullet = 0;
         }
 
-        onReloadFinished = true;//¸üĞÂ¶¯»­²¥·ÅÍê±Ï±ê¼ÇÎ»Îªtrue
-        UpdateAmmoUI();//¸üĞÂ×Óµ¯UI
+        onReloadFinished = true;//æ›´æ–°åŠ¨ç”»æ’­æ”¾å®Œæ¯•æ ‡è®°ä½ä¸ºtrue
+        UpdateAmmoUI();//æ›´æ–°å­å¼¹UI
     }
     #endregion
 
-    #region Ãé×¼Ïà¹Ø
+    #region ç„å‡†ç›¸å…³
     /// <summary>
-    /// Ã¿Ö¡Æ½»¬µ÷ÕûĞéÄâÏà»úµÄÊÓÒ°£¬ÓÉCinemachineBrainÍ¬²½µ½×îÖÕäÖÈ¾µÄÏà»ú
+    /// æ¯å¸§å¹³æ»‘è°ƒæ•´è™šæ‹Ÿç›¸æœºçš„è§†é‡ï¼Œç”±CinemachineBrainåŒæ­¥åˆ°æœ€ç»ˆæ¸²æŸ“çš„ç›¸æœº
     /// </summary>
     private void UpdateFieldOfView()
     {
@@ -410,35 +410,35 @@ public class Weapon_AutomaticGun : MonoBehaviour
     }
 
     /// <summary>
-    /// ½øÈëÃé×¼Ê±µÄĞĞÎª£¬½»ÓÉ¶¯»­ÊÂ¼şµ÷ÓÃ
+    /// è¿›å…¥ç„å‡†æ—¶çš„è¡Œä¸ºï¼Œäº¤ç”±åŠ¨ç”»äº‹ä»¶è°ƒç”¨
     /// </summary>
     public void OnAimIn()
     {
-        //²¥·ÅÒôÆµ
+        //æ’­æ”¾éŸ³é¢‘
         audioSource.clip = aimSound;
         audioSource.Play();
 
-        //µ÷ÕûÊÓÒ°£ºÕâÀïÖ»ÉèÖÃÄ¿±êÖµ£¬Æ½»¬¹ı¶ÉÓÉUpdateFieldOfViewÃ¿Ö¡Íê³É
+        //è°ƒæ•´è§†é‡ï¼šè¿™é‡Œåªè®¾ç½®ç›®æ ‡å€¼ï¼Œå¹³æ»‘è¿‡æ¸¡ç”±UpdateFieldOfViewæ¯å¸§å®Œæˆ
         if (isAiming) targetFieldOfView = aimingFieldOfView;
     }
 
     /// <summary>
-    /// ÍË³öÃé×¼Ê±µÄĞĞÎª£¬½»ÓÉ¶¯»­ÊÂ¼şµ÷ÓÃ
+    /// é€€å‡ºç„å‡†æ—¶çš„è¡Œä¸ºï¼Œäº¤ç”±åŠ¨ç”»äº‹ä»¶è°ƒç”¨
     /// </summary>
     public void OnAimOut()
     {
-        //»Ö¸´Ä¬ÈÏÊÓÒ°
+        //æ¢å¤é»˜è®¤è§†é‡
         if (!isAiming) targetFieldOfView = normalFieldOfView;
     }
 
     /// <summary>
-    /// ÍË³öÃé×¼Ê±»Ö¸´Ä¬ÈÏ³ÖÇ¹Î»ÖÃµÄĞ­³Ì
+    /// é€€å‡ºç„å‡†æ—¶æ¢å¤é»˜è®¤æŒæªä½ç½®çš„åç¨‹
     /// </summary>
     /// <returns></returns>
     public IEnumerator AimOutIEnumerator()
     {
         yield return new WaitUntil(() => animator.GetCurrentAnimatorStateInfo(0).shortNameHash == aimOutHash);
-        transform.localPosition = defaultPosition;//ÇĞ»»ÎäÆ÷³ÖÇ¹Î»ÖÃ
+        transform.localPosition = defaultPosition;//åˆ‡æ¢æ­¦å™¨æŒæªä½ç½®
     }
     #endregion
 }

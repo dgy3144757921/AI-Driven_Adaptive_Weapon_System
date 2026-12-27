@@ -1,7 +1,7 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 /// <summary>
-/// 后坐力控制器：每次实际开火增加垂直与水平后坐力并驱动镜头偏转，枪械随主相机一起运动；停火后按固定速度回落。
+/// 后坐力控制器：每次实际开火增加垂直与水平后坐力并驱动镜头偏转，枪械随主相机一起运动；停火后按固定速度回落。 
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Weapon_AutomaticGun))]

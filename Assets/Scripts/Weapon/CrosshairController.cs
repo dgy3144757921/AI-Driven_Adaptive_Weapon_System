@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -102,7 +102,7 @@ public class CrosshairController : MonoBehaviour
     }
 
     /// <summary>
-    /// 获取准星实际扩散量：基础扩散与移动扩散、下蹲缩小先按基础值合成，再乘以扩散倍率
+    /// 获取准星实际扩散量：基础扩散与移动扩散、下蹲缩小先按基础值合成，再乘以扩散倍率 
     /// </summary>
     private float GetActualSpreadDegree()
     {

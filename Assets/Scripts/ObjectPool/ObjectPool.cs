@@ -1,4 +1,4 @@
-using NUnit.Framework.Internal;
+ï»¿using NUnit.Framework.Internal;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -6,14 +6,14 @@ using UnityEngine.Experimental.Rendering;
 
 public class ObjectPool : MonoBehaviour
 {
-    public GameObject prefab;//Òª´´½¨µÄÔ¤ÖÆÌå
-    public int initCount = 20;//³õÊ¼ÊıÁ¿
+    public GameObject prefab;//è¦åˆ›å»ºçš„é¢„åˆ¶ä½“ 
+    public int initCount = 20;//åˆå§‹æ•°é‡
 
     private Queue<GameObject> poolQueue = new Queue<GameObject>();
 
     private void Awake()
     {
-        //Ô¤ÏÈ´´½¨³õÊ¼ÊıÁ¿µÄÔ¤ÖÆÌå²¢´æ³Ø
+        //é¢„å…ˆåˆ›å»ºåˆå§‹æ•°é‡çš„é¢„åˆ¶ä½“å¹¶å­˜æ± 
         for (int i = 0; i < initCount; i++)
         {
             GameObject go = CreateNew();
@@ -22,7 +22,7 @@ public class ObjectPool : MonoBehaviour
     }
 
     /// <summary>
-    /// ´´½¨ÎïÌå²¢ÖÃÎªÊ§»î×´Ì¬
+    /// åˆ›å»ºç‰©ä½“å¹¶ç½®ä¸ºå¤±æ´»çŠ¶æ€
     /// </summary>
     /// <returns></returns>
     private GameObject CreateNew()
@@ -33,34 +33,34 @@ public class ObjectPool : MonoBehaviour
     }
 
     /// <summary>
-    /// È¡³öÎïÌå
+    /// å–å‡ºç‰©ä½“
     /// </summary>
-    /// <param name="pos">Î»ÖÃ</param>
-    /// <param name="rot">Ğı×ª</param>
+    /// <param name="pos">ä½ç½®</param>
+    /// <param name="rot">æ—‹è½¬</param>
     /// <returns></returns>
     public GameObject Get(Vector3 pos, Quaternion rot)
     {
         GameObject go;
         if (poolQueue.Count > 0)
         {
-            go = poolQueue.Dequeue();//´Ó³ØÄÚÈ¡³ö
+            go = poolQueue.Dequeue();//ä»æ± å†…å–å‡º
         }
 
         else
         {
-            go = CreateNew();//Èô³Ø×ÓÈ¡¿Õ£¬¶¯Ì¬´´½¨ĞÂÎïÌå
+            go = CreateNew();//è‹¥æ± å­å–ç©ºï¼ŒåŠ¨æ€åˆ›å»ºæ–°ç‰©ä½“
         }
 
-        //ÏÈÉèÖÃÎ»ÖÃºÍĞı×ªÔÙ¼¤»î£¬±ÜÃâOnEnableÔÚ¾ÉÎ»ÖÃÖ´ĞĞµ¼ÖÂÍÏÎ²´Ó¾ÉÎ»ÖÃÀ­³ö
-        go.transform.SetPositionAndRotation(pos, rot);//ÉèÖÃÎ»ÖÃºÍĞı×ª
-        go.SetActive(true);//¼¤»î
+        //å…ˆè®¾ç½®ä½ç½®å’Œæ—‹è½¬å†æ¿€æ´»ï¼Œé¿å…OnEnableåœ¨æ—§ä½ç½®æ‰§è¡Œå¯¼è‡´æ‹–å°¾ä»æ—§ä½ç½®æ‹‰å‡º
+        go.transform.SetPositionAndRotation(pos, rot);//è®¾ç½®ä½ç½®å’Œæ—‹è½¬
+        go.SetActive(true);//æ¿€æ´»
         return go;
     }
 
     /// <summary>
-    /// È¡³öÎïÌå£¨Ö»ÉèÖÃÎ»ÖÃ£¬±£³ÖÔ­ÓĞĞı×ª£©
+    /// å–å‡ºç‰©ä½“ï¼ˆåªè®¾ç½®ä½ç½®ï¼Œä¿æŒåŸæœ‰æ—‹è½¬ï¼‰
     /// </summary>
-    /// <param name="pos">Î»ÖÃ</param>
+    /// <param name="pos">ä½ç½®</param>
     /// <returns></returns>
     public GameObject Get(Vector3 pos)
     {
@@ -74,14 +74,14 @@ public class ObjectPool : MonoBehaviour
             go = CreateNew();
         }
 
-        //Ö»ÉèÖÃÎ»ÖÃÔÙ¼¤»î£¬Ğı×ª±£³ÖÈ¡³öÇ°µÄÖµ
+        //åªè®¾ç½®ä½ç½®å†æ¿€æ´»ï¼Œæ—‹è½¬ä¿æŒå–å‡ºå‰çš„å€¼
         go.transform.position = pos;
-        go.SetActive(true);//¼¤»î
+        go.SetActive(true);//æ¿€æ´»
         return go;
     }
 
     /// <summary>
-    /// »ØÊÕÎïÌå
+    /// å›æ”¶ç‰©ä½“
     /// </summary>
     /// <param name="go"></param>
     public void Release(GameObject go)
@@ -91,7 +91,7 @@ public class ObjectPool : MonoBehaviour
     }
 
     /// <summary>
-    /// Çå¿Õ³Ø×Ó£¨ÇĞ»»³¡¾°Ê±µ÷ÓÃ£©
+    /// æ¸…ç©ºæ± å­ï¼ˆåˆ‡æ¢åœºæ™¯æ—¶è°ƒç”¨ï¼‰
     /// </summary>
     public void ClearPool()
     {

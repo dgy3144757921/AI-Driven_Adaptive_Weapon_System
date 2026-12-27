@@ -1,8 +1,8 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 
 /// <summary>
-/// Ë®Æ½ÒÆ¶¯×´Ì¬
+/// æ°´å¹³ç§»åŠ¨çŠ¶æ€
 /// </summary>
 public enum HorizontalState
 {
@@ -13,7 +13,7 @@ public enum HorizontalState
 }
 
 /// <summary>
-/// ÊúÖ±ÒÆ¶¯×´Ì¬
+/// ç«–ç›´ç§»åŠ¨çŠ¶æ€
 /// </summary>
 public enum VerticalState
 {
@@ -23,26 +23,26 @@ public enum VerticalState
 }
 
 /// <summary>
-/// ½ÇÉ«¿ØÖÆÆ÷
+/// è§’è‰²æ§åˆ¶å™¨
 /// </summary>
 public class PlayerController : MonoBehaviour
 {
     private CharacterController characterController;
-    private AudioSource footstepSource;//Ñ­»·½Å²½ÒôĞ§
-    private AudioSource sfxSource;//Ò»´ÎĞÔÒôĞ§£¨ÆğÌø¡¢ÂäµØ£©
+    private AudioSource footstepSource;//å¾ªç¯è„šæ­¥éŸ³æ•ˆ
+    private AudioSource sfxSource;//ä¸€æ¬¡æ€§éŸ³æ•ˆï¼ˆèµ·è·³ã€è½åœ°ï¼‰ 
 
-    public Vector3 moveDirection;//ÒÆ¶¯·½Ïò
-    public float gravity = -20f;//ÖØÁ¦
-    public float moveSpeed;//Ë®Æ½ÒÆ¶¯ËÙ¶È
-    public float verticalVelocity;//´¹Ö±ËÙ¶È
-    public float eps = 1e-6f; //¸¡µãÅĞ¶ÏãĞÖµ
-    private float jumpBufferTimer;//ÌøÔ¾»º³åÊ£ÓàÊ±¼ä
-    private float coyoteTimer;//ÍÁÀÇÊ±¼äÊ£ÓàÊ±¼ä
-    private float standHeight;//Õ¾Á¢Ê±µÄ½ºÄÒ¸ß¶È
-    private Vector3 standCenter;//Õ¾Á¢Ê±µÄ½ºÄÒÖĞĞÄ
-    private float crouchAmount;//¶××Ë½ø¶È£º0 ÍêÈ«Õ¾Á¢£¬1 ÍêÈ«ÏÂ¶×
+    public Vector3 moveDirection;//ç§»åŠ¨æ–¹å‘
+    public float gravity = -20f;//é‡åŠ›
+    public float moveSpeed;//æ°´å¹³ç§»åŠ¨é€Ÿåº¦
+    public float verticalVelocity;//å‚ç›´é€Ÿåº¦
+    public float eps = 1e-6f; //æµ®ç‚¹åˆ¤æ–­é˜ˆå€¼
+    private float jumpBufferTimer;//è·³è·ƒç¼“å†²å‰©ä½™æ—¶é—´
+    private float coyoteTimer;//åœŸç‹¼æ—¶é—´å‰©ä½™æ—¶é—´
+    private float standHeight;//ç«™ç«‹æ—¶çš„èƒ¶å›Šé«˜åº¦
+    private Vector3 standCenter;//ç«™ç«‹æ—¶çš„èƒ¶å›Šä¸­å¿ƒ
+    private float crouchAmount;//è¹²å§¿è¿›åº¦ï¼š0 å®Œå…¨ç«™ç«‹ï¼Œ1 å®Œå…¨ä¸‹è¹²
 
-    //×´Ì¬»ú
+    //çŠ¶æ€æœº
     public StateMachine<PlayerController> StateMachine {  get; private set; }
     public IdleState IdleState { get; private set; }
     public WalkState WalkState { get; private set; }
@@ -51,35 +51,35 @@ public class PlayerController : MonoBehaviour
     public JumpState JumpState { get; private set; }
     public FallState FallState { get; private set; }
 
-    [Header("Íæ¼ÒÊôĞÔ")]
-    [Tooltip("ĞĞ×ßËÙ¶È")]public float walkSpeed = 4f;
-    [Tooltip("±¼ÅÜËÙ¶È")] public float runSpeed = 6f;
-    [Tooltip("ÏÂ¶×ĞĞ×ßËÙ¶È")] public float crouchSpeed = 2f;
-    [Tooltip("ÏÂ¶×Ê±µÄ½ºÄÒ¸ß¶È£¨²»Ğ¡ÓÚ 2 ±¶°ë¾¶£©")] public float crouchHeight = 1f;
-    [Tooltip("ÏÂ¶×/Õ¾ÆğµÄ¹ı¶ÉÊ±¼ä")] public float crouchTransitionTime = 0.15f;
-    [Tooltip("ÌøÔ¾¸ß¶È")] public float jumpHeight = 2f;
-    [Tooltip("ÌøÔ¾»º³åÊ±¼ä")] public float jumpBufferTime = 0.2f;
-    [Tooltip("ÍÁÀÇÊ±¼ä£º×ß³öÆ½Ì¨±ßÔµºóÈÔ¿ÉÆğÌøµÄÊ±¼ä")] public float coyoteTime = 0.1f;
+    [Header("ç©å®¶å±æ€§")]
+    [Tooltip("è¡Œèµ°é€Ÿåº¦")]public float walkSpeed = 4f;
+    [Tooltip("å¥”è·‘é€Ÿåº¦")] public float runSpeed = 6f;
+    [Tooltip("ä¸‹è¹²è¡Œèµ°é€Ÿåº¦")] public float crouchSpeed = 2f;
+    [Tooltip("ä¸‹è¹²æ—¶çš„èƒ¶å›Šé«˜åº¦ï¼ˆä¸å°äº 2 å€åŠå¾„ï¼‰")] public float crouchHeight = 1f;
+    [Tooltip("ä¸‹è¹²/ç«™èµ·çš„è¿‡æ¸¡æ—¶é—´")] public float crouchTransitionTime = 0.15f;
+    [Tooltip("è·³è·ƒé«˜åº¦")] public float jumpHeight = 2f;
+    [Tooltip("è·³è·ƒç¼“å†²æ—¶é—´")] public float jumpBufferTime = 0.2f;
+    [Tooltip("åœŸç‹¼æ—¶é—´ï¼šèµ°å‡ºå¹³å°è¾¹ç¼˜åä»å¯èµ·è·³çš„æ—¶é—´")] public float coyoteTime = 0.1f;
 
-    [Header("¼üÎ»ÉèÖÃ")]
-    [Tooltip("±¼ÅÜ°´¼ü")] public KeyCode runInput = KeyCode.LeftShift;
-    [Tooltip("ÌøÔ¾°´¼ü")] public KeyCode jumpInput = KeyCode.Space;
-    [Tooltip("ÏÂ¶×°´¼ü")] public KeyCode crouchInput = KeyCode.LeftControl;
+    [Header("é”®ä½è®¾ç½®")]
+    [Tooltip("å¥”è·‘æŒ‰é”®")] public KeyCode runInput = KeyCode.LeftShift;
+    [Tooltip("è·³è·ƒæŒ‰é”®")] public KeyCode jumpInput = KeyCode.Space;
+    [Tooltip("ä¸‹è¹²æŒ‰é”®")] public KeyCode crouchInput = KeyCode.LeftControl;
 
-    [Header("Íæ¼Ò×´Ì¬")]
-    [Tooltip("Ë®Æ½ÒÆ¶¯×´Ì¬")] public HorizontalState hState;
-    // ÊúÖ±ÒÆ¶¯×´Ì¬£ºÓÉÊúÖ±ËÙ¶È·ûºÅÍÆµ¼
+    [Header("ç©å®¶çŠ¶æ€")]
+    [Tooltip("æ°´å¹³ç§»åŠ¨çŠ¶æ€")] public HorizontalState hState;
+    // ç«–ç›´ç§»åŠ¨çŠ¶æ€ï¼šç”±ç«–ç›´é€Ÿåº¦ç¬¦å·æ¨å¯¼
     public VerticalState vState
     {
         get
         {
-            if (verticalVelocity > 0f) return VerticalState.jump;//ÊúÖ±·½ÏòËÙ¶ÈÏòÉÏ£¬ÌøÔ¾×´Ì¬
-            return characterController.isGrounded ? VerticalState.grounded : VerticalState.fall;//ÊúÖ±·½ÏòËÙ¶ÈÏòÏÂ£¬isGroundedÎªÔÚµØÉÏ£¬·ñÔòÎªÏÂÂä×´Ì¬ 
+            if (verticalVelocity > 0f) return VerticalState.jump;//ç«–ç›´æ–¹å‘é€Ÿåº¦å‘ä¸Šï¼Œè·³è·ƒçŠ¶æ€
+            return characterController.isGrounded ? VerticalState.grounded : VerticalState.fall;//ç«–ç›´æ–¹å‘é€Ÿåº¦å‘ä¸‹ï¼ŒisGroundedä¸ºåœ¨åœ°ä¸Šï¼Œå¦åˆ™ä¸ºä¸‹è½çŠ¶æ€ 
         }
     }
 
     /// <summary>
-    /// ÂäµØÊ±°´µ±Ç°Ë®Æ½ÊäÈë½øÈëµÄÌùµØ×´Ì¬
+    /// è½åœ°æ—¶æŒ‰å½“å‰æ°´å¹³è¾“å…¥è¿›å…¥çš„è´´åœ°çŠ¶æ€
     /// </summary>
     public StateBase<PlayerController> GroundedState
     {
@@ -96,28 +96,28 @@ public class PlayerController : MonoBehaviour
     }
 
     /// <summary>
-    /// ¶××Ë½ø¶È£º0 ÍêÈ«Õ¾Á¢£¬1 ÍêÈ«ÏÂ¶×£¬±íÏÖ²ãÓÃËüÍ¬²½ÊÓ½Ç
+    /// è¹²å§¿è¿›åº¦ï¼š0 å®Œå…¨ç«™ç«‹ï¼Œ1 å®Œå…¨ä¸‹è¹²ï¼Œè¡¨ç°å±‚ç”¨å®ƒåŒæ­¥è§†è§’
     /// </summary>
     public float CrouchAmount => crouchAmount;
 
-    [Header("ÒôĞ§")]
-    [Tooltip("ĞĞ×ßÒôĞ§")] public AudioClip walkSound;
-    [Tooltip("±¼ÅÜÒôĞ§")] public AudioClip runSound;
-    [Tooltip("ÆğÌøÒôĞ§")] public AudioClip jumpSound;
-    [Tooltip("ÂäµØÒôĞ§")] public AudioClip landSound;
-    [Tooltip("×î¶ÌÖÍ¿ÕÊ±¼ä£ºÔÚÏÂÂä×´Ì¬ÀïµÄÊ±¼ä¶ÌÓÚ¸ÃÖµ²»²¥ÂäµØÒôĞ§")] public float landSoundMinAirTime = 0.3f;
+    [Header("éŸ³æ•ˆ")]
+    [Tooltip("è¡Œèµ°éŸ³æ•ˆ")] public AudioClip walkSound;
+    [Tooltip("å¥”è·‘éŸ³æ•ˆ")] public AudioClip runSound;
+    [Tooltip("èµ·è·³éŸ³æ•ˆ")] public AudioClip jumpSound;
+    [Tooltip("è½åœ°éŸ³æ•ˆ")] public AudioClip landSound;
+    [Tooltip("æœ€çŸ­æ»ç©ºæ—¶é—´ï¼šåœ¨ä¸‹è½çŠ¶æ€é‡Œçš„æ—¶é—´çŸ­äºè¯¥å€¼ä¸æ’­è½åœ°éŸ³æ•ˆ")] public float landSoundMinAirTime = 0.3f;
 
-    [Header("×¼ĞÇ¿ØÖÆ")]
-    [Tooltip("Íæ¼Ò³ÖÓĞµÄÎäÆ÷")] public Weapon_AutomaticGun weapon;
-    [Tooltip("ĞĞ×ßÊ±Ôö¼ÓµÄÀ©É¢")] public float walkSpread = 10f;
-    [Tooltip("±¼ÅÜÊ±Ôö¼ÓµÄÀ©É¢")] public float runSpread = 20f;
-    [Tooltip("¿ÕÖĞÊ±Ôö¼ÓµÄÀ©É¢")] public float airSpread = 30f;
-    [Tooltip("ÍêÈ«ÏÂ¶×Ê±×¼ĞÇËõĞ¡Á¿")] public float crouchShrinkAmount = 20f;
+    [Header("å‡†æ˜Ÿæ§åˆ¶")]
+    [Tooltip("ç©å®¶æŒæœ‰çš„æ­¦å™¨")] public Weapon_AutomaticGun weapon;
+    [Tooltip("è¡Œèµ°æ—¶å¢åŠ çš„æ‰©æ•£")] public float walkSpread = 10f;
+    [Tooltip("å¥”è·‘æ—¶å¢åŠ çš„æ‰©æ•£")] public float runSpread = 20f;
+    [Tooltip("ç©ºä¸­æ—¶å¢åŠ çš„æ‰©æ•£")] public float airSpread = 30f;
+    [Tooltip("å®Œå…¨ä¸‹è¹²æ—¶å‡†æ˜Ÿç¼©å°é‡")] public float crouchShrinkAmount = 20f;
 
-    /// <summary>µ±Ç°ÒÆ¶¯/¿ÕÖĞ×´Ì¬´øÀ´µÄ×¼ĞÇÀ©É¢Æ«ÒÆ</summary>
+    /// <summary>å½“å‰ç§»åŠ¨/ç©ºä¸­çŠ¶æ€å¸¦æ¥çš„å‡†æ˜Ÿæ‰©æ•£åç§»</summary>
     public float MovementSpread { get; private set; }
 
-    /// <summary>ÓÉÍæ¼Ò×´Ì¬ÉèÖÃµ±Ç°×´Ì¬µÄÒÆ¶¯À©É¢Æ«ÒÆ</summary>
+    /// <summary>ç”±ç©å®¶çŠ¶æ€è®¾ç½®å½“å‰çŠ¶æ€çš„ç§»åŠ¨æ‰©æ•£åç§»</summary>
     public void SetMovementSpread(float value)
     {
         MovementSpread = value;
@@ -125,20 +125,20 @@ public class PlayerController : MonoBehaviour
 
     private void Awake()
     {
-        gameObject.layer = LayerMask.NameToLayer("Player");//¹éµ½Player²ã£¬×¼ĞÇÉäÏß¿ÉÍ¨¹ı²ãÕÚÕÖºöÂÔÍæ¼Ò×ÔÉí
+        gameObject.layer = LayerMask.NameToLayer("Player");//å½’åˆ°Playerå±‚ï¼Œå‡†æ˜Ÿå°„çº¿å¯é€šè¿‡å±‚é®ç½©å¿½ç•¥ç©å®¶è‡ªèº«
         characterController = GetComponent<CharacterController>();
 
-        //½Å²½ÒôĞ§´ò¿ªLoop
+        //è„šæ­¥éŸ³æ•ˆæ‰“å¼€Loop
         footstepSource = GetComponent<AudioSource>();
         footstepSource.playOnAwake = false;
         footstepSource.loop = true;
 
-        //Ò»´ÎĞÔÒôĞ§(ÆğÌø¡¢ÂäµØ)
+        //ä¸€æ¬¡æ€§éŸ³æ•ˆ(èµ·è·³ã€è½åœ°)
         sfxSource = gameObject.AddComponent<AudioSource>();
         sfxSource.playOnAwake = false;
         sfxSource.volume = 1f;
 
-        //¼ÇÂ¼Õ¾Á¢Ê±µÄ½ºÄÒ²ÎÊı£¬ÏÂ¶×Ê±ÔÚ´Ë»ù´¡ÉÏĞŞ¸Ä
+        //è®°å½•ç«™ç«‹æ—¶çš„èƒ¶å›Šå‚æ•°ï¼Œä¸‹è¹²æ—¶åœ¨æ­¤åŸºç¡€ä¸Šä¿®æ”¹
         standHeight = characterController.height;
         standCenter = characterController.center;
         crouchHeight = Mathf.Clamp(crouchHeight, characterController.radius * 2f, standHeight);
@@ -155,13 +155,13 @@ public class PlayerController : MonoBehaviour
         JumpState = new JumpState(this);
         FallState = new FallState(this);
 
-        StateMachine.ChangeState(IdleState);//ÉèÖÃÄ¬ÈÏ×´Ì¬ÎªIdle
+        StateMachine.ChangeState(IdleState);//è®¾ç½®é»˜è®¤çŠ¶æ€ä¸ºIdle
     }
 
     // Update is called once per frame
     void Update()
     {
-        //»ñÈ¡Ïà»úÊÓ½ÇµÄÕı·½ÏòºÍÓÒÏò
+        //è·å–ç›¸æœºè§†è§’çš„æ­£æ–¹å‘å’Œå³å‘
         Vector3 forward = Camera.main.transform.forward;
         Vector3 right = Camera.main.transform.right;
 
@@ -170,37 +170,37 @@ public class PlayerController : MonoBehaviour
         forward.Normalize();
         right.Normalize();
        
-        //»ñÈ¡ÊäÈë
+        //è·å–è¾“å…¥
         float v = Input.GetAxisRaw("Vertical");
         float h = Input.GetAxisRaw("Horizontal");
         moveDirection = forward * v + right * h;
         moveDirection.Normalize();
 
-        //ÅĞ¶ÏË®Æ½×´Ì¬
-        if (Input.GetKey(crouchInput)) //ÏÂ¶×ÓÅÏÈ¼¶×î¸ß
+        //åˆ¤æ–­æ°´å¹³çŠ¶æ€
+        if (Input.GetKey(crouchInput)) //ä¸‹è¹²ä¼˜å…ˆçº§æœ€é«˜
         {
             hState = HorizontalState.crouch;
         }
-        else if (moveDirection.sqrMagnitude > eps) //ÓĞÒÆ¶¯ÊäÈë
+        else if (moveDirection.sqrMagnitude > eps) //æœ‰ç§»åŠ¨è¾“å…¥
         {
-            if (Input.GetKey(runInput)) //±¼ÅÜ
+            if (Input.GetKey(runInput)) //å¥”è·‘
             {
                 hState = HorizontalState.run;
             }
-            else //ĞĞ×ß
+            else //è¡Œèµ°
             {
                 hState = HorizontalState.walk;
             }
         }
-        else //´ı»ú
+        else //å¾…æœº
         {
             hState = HorizontalState.idle;
         }
 
-        //ÏÂ¶×£º½ºÄÒ¸ß¶È°´¶××Ë½ø¶ÈÆ½»¬¹ı¶É£¬Õ¾ÆğÀ´Ç°ÏÈÈ·ÈÏÍ·¶¥ÓĞ¿Õ¼ä
+        //ä¸‹è¹²ï¼šèƒ¶å›Šé«˜åº¦æŒ‰è¹²å§¿è¿›åº¦å¹³æ»‘è¿‡æ¸¡ï¼Œç«™èµ·æ¥å‰å…ˆç¡®è®¤å¤´é¡¶æœ‰ç©ºé—´
         UpdateCrouch();
 
-        //ÌøÔ¾»º³å£º°´ÏÂºó¿ªÊ¼µ¹¼ÆÊ±£¬µ¹¼ÆÊ±ÄÚÖ»ÒªÂäµØ¾ÍÆğÌø
+        //è·³è·ƒç¼“å†²ï¼šæŒ‰ä¸‹åå¼€å§‹å€’è®¡æ—¶ï¼Œå€’è®¡æ—¶å†…åªè¦è½åœ°å°±èµ·è·³
         if (Input.GetKeyDown(jumpInput))
         {
             jumpBufferTimer = jumpBufferTime;
@@ -210,20 +210,20 @@ public class PlayerController : MonoBehaviour
             jumpBufferTimer -= Time.deltaTime;
         }
 
-        //µØÃæ×´Ì¬¹²ÓĞÂß¼­
+        //åœ°é¢çŠ¶æ€å…±æœ‰é€»è¾‘
         if(vState == VerticalState.grounded)
         {
             verticalVelocity = - 2f;
-            coyoteTimer = coyoteTime;//Ìù×ÅµØ£¬³ÖĞøË¢ĞÂÍÁÀÇÊ±¼ä
+            coyoteTimer = coyoteTime;//è´´ç€åœ°ï¼ŒæŒç»­åˆ·æ–°åœŸç‹¼æ—¶é—´
         }
         else if (coyoteTimer > eps)
         {
-            coyoteTimer -= Time.deltaTime;//ÀëµØºó¿ªÊ¼µ¹¼ÆÊ±
+            coyoteTimer -= Time.deltaTime;//ç¦»åœ°åå¼€å§‹å€’è®¡æ—¶
         }
 
-        StateMachine.Update();//¸üĞÂ×´Ì¬»ú
+        StateMachine.Update();//æ›´æ–°çŠ¶æ€æœº
 
-        //ÆğÌø£ºÌù×ÅµØ£¬»òÕß¸ÕÀë¿ªÆ½Ì¨±ßÔµ»¹ÔÚÍÁÀÇÊ±¼äÄÚ
+        //èµ·è·³ï¼šè´´ç€åœ°ï¼Œæˆ–è€…åˆšç¦»å¼€å¹³å°è¾¹ç¼˜è¿˜åœ¨åœŸç‹¼æ—¶é—´å†…
         if (jumpBufferTimer > eps && coyoteTimer > eps)
         {
             StateMachine.ChangeState(JumpState);
@@ -231,98 +231,98 @@ public class PlayerController : MonoBehaviour
             coyoteTimer = 0f;
         }
 
-        //ÒÆ¶¯
+        //ç§»åŠ¨
         Moving(moveDirection , moveSpeed);
 
-        //°ÑÍæ¼Ò×´Ì¬¶Ô×¼ĞÇµÄĞŞÕıÁ¿ÍÆ¸øÎäÆ÷
+        //æŠŠç©å®¶çŠ¶æ€å¯¹å‡†æ˜Ÿçš„ä¿®æ­£é‡æ¨ç»™æ­¦å™¨
         if (weapon != null && weapon.crosshair != null)
         {
-            weapon.crosshair.SetMovementSpread(MovementSpread);//¸ù¾İÒÆ¶¯×´Ì¬ÉèÖÃ×¼ĞÇÆ«ÒÆ
-            weapon.crosshair.SetCrouchShrink(crouchShrinkAmount * crouchAmount);//¸ù¾İ¶××Ë½ø¶ÈÉèÖÃ×¼ĞÇÆ«ÒÆ
+            weapon.crosshair.SetMovementSpread(MovementSpread);//æ ¹æ®ç§»åŠ¨çŠ¶æ€è®¾ç½®å‡†æ˜Ÿåç§»
+            weapon.crosshair.SetCrouchShrink(crouchShrinkAmount * crouchAmount);//æ ¹æ®è¹²å§¿è¿›åº¦è®¾ç½®å‡†æ˜Ÿåç§»
         }
     }
 
     /// <summary>
-    /// ¶××Ë½ø¶ÈÏòÄ¿±ê¿¿Â££¬²¢Í¬²½½ºÄÒ¸ß¶È
+    /// è¹²å§¿è¿›åº¦å‘ç›®æ ‡é æ‹¢ï¼Œå¹¶åŒæ­¥èƒ¶å›Šé«˜åº¦
     /// </summary>
     private void UpdateCrouch()
     {
-        //ÌùµØÇÒ°´×Å¶×¼ü²ÅËãÒª¶×£»ÌÚ¿ÕÊ±Ò»ÂÉÕ¾Æğ£¬ÆğÌøË²¼ä¿ªÊ¼ËÉ¿ª¶××Ë
+        //è´´åœ°ä¸”æŒ‰ç€è¹²é”®æ‰ç®—è¦è¹²ï¼›è…¾ç©ºæ—¶ä¸€å¾‹ç«™èµ·ï¼Œèµ·è·³ç¬é—´å¼€å§‹æ¾å¼€è¹²å§¿
         bool wantCrouch = hState == HorizontalState.crouch && vState == VerticalState.grounded;
 
-        //ÏëÕ¾Æğµ«Í·¶¥¿Õ¼ä²»¹»£¬¼ÌĞø±£³ÖÏÂ¶×
+        //æƒ³ç«™èµ·ä½†å¤´é¡¶ç©ºé—´ä¸å¤Ÿï¼Œç»§ç»­ä¿æŒä¸‹è¹²
         if (!wantCrouch && crouchAmount > 0f && !CanStandUp()) wantCrouch = true;
-        //ÔÈËÙ±Æ½üÄ¿±ê¸ß¶È
+        //åŒ€é€Ÿé€¼è¿‘ç›®æ ‡é«˜åº¦
         float amount = Mathf.MoveTowards(crouchAmount, wantCrouch ? 1f : 0f,
                                          Time.deltaTime / Mathf.Max(0.01f, crouchTransitionTime));
-        if (amount == crouchAmount) return;//µÖ´ïÄ¿±ê¸ß¶È£¬ÍË³ö
+        if (amount == crouchAmount) return;//æŠµè¾¾ç›®æ ‡é«˜åº¦ï¼Œé€€å‡º
 
-        crouchAmount = amount;//¸üĞÂµ±Ç°½ø¶È
-        ApplyCrouch(amount);//½«ÏÂ¶×½ø¶ÈÊµ¼ÊÓ¦ÓÃµ½ÉèÖÃ¸ß¶È
+        crouchAmount = amount;//æ›´æ–°å½“å‰è¿›åº¦
+        ApplyCrouch(amount);//å°†ä¸‹è¹²è¿›åº¦å®é™…åº”ç”¨åˆ°è®¾ç½®é«˜åº¦
     }
 
     /// <summary>
-    /// °´¶××Ë½ø¶ÈÉèÖÃ½ºÄÒ¸ß¶È£¬½Åµ×Î»ÖÃ±£³Ö²»±ä
+    /// æŒ‰è¹²å§¿è¿›åº¦è®¾ç½®èƒ¶å›Šé«˜åº¦ï¼Œè„šåº•ä½ç½®ä¿æŒä¸å˜
     /// </summary>
     private void ApplyCrouch(float amount)
     {
-        float height = Mathf.Lerp(standHeight, crouchHeight, amount);//°´½ø¶È²åÖµ
+        float height = Mathf.Lerp(standHeight, crouchHeight, amount);//æŒ‰è¿›åº¦æ’å€¼
         Vector3 center = standCenter;
-        center.y = standCenter.y - (standHeight - height) * 0.5f;//¸ß¶È²î²¹ÆëÖĞĞÄµãÎ»ÒÆ
+        center.y = standCenter.y - (standHeight - height) * 0.5f;//é«˜åº¦å·®è¡¥é½ä¸­å¿ƒç‚¹ä½ç§»
 
         characterController.height = height;
         characterController.center = center;
     }
 
     /// <summary>
-    /// Í·¶¥ÊÇ·ñ¹»Õ¾ÆğÀ´µÄ¿Õ¼ä
+    /// å¤´é¡¶æ˜¯å¦å¤Ÿç«™èµ·æ¥çš„ç©ºé—´
     /// </summary>
     public bool CanStandUp()
     {
-        float radius = characterController.radius * 0.95f;//ÅĞ¶¨°ë¾¶ÂÔĞ¡ÓÚ½ºÄÒ°ë¾¶£¬±ÜÃâ½ºÄÒ²àÃæÅöµ½½ôÌùÉíÌåµÄÇ½ÎóÅĞÎªÍ·¶¥Åö×²
-        Vector3 feet = transform.TransformPoint(standCenter) - transform.up * (standHeight * 0.5f);//¼ÆËã½Åµ×ÊÀ½ç×ø±ê
+        float radius = characterController.radius * 0.95f;//åˆ¤å®šåŠå¾„ç•¥å°äºèƒ¶å›ŠåŠå¾„ï¼Œé¿å…èƒ¶å›Šä¾§é¢ç¢°åˆ°ç´§è´´èº«ä½“çš„å¢™è¯¯åˆ¤ä¸ºå¤´é¡¶ç¢°æ’
+        Vector3 feet = transform.TransformPoint(standCenter) - transform.up * (standHeight * 0.5f);//è®¡ç®—è„šåº•ä¸–ç•Œåæ ‡
 
-        //¹¹Ôì¼ì²â½ºÄÒ£¬Ö»¸²¸Ç´Ó¶××Ë¶¥¶Ëµ½Õ¾×Ë¶¥¶Ë
-        Vector3 p0 = feet + Vector3.up * (crouchHeight + radius);//½ºÄÒÏÂÇòĞÄ
-        Vector3 p1 = feet + Vector3.up * (standHeight - radius);//½ºÄÒÉÏÇòĞÄ
-        if (p1.y < p0.y) p1 = p0;//¶×Õ¾¸ß¶È²î²»×ãÒ»¸ö½ºÄÒÖ±¾¶Ê±ÍË»¯³ÉÇò
+        //æ„é€ æ£€æµ‹èƒ¶å›Šï¼Œåªè¦†ç›–ä»è¹²å§¿é¡¶ç«¯åˆ°ç«™å§¿é¡¶ç«¯
+        Vector3 p0 = feet + Vector3.up * (crouchHeight + radius);//èƒ¶å›Šä¸‹çƒå¿ƒ
+        Vector3 p1 = feet + Vector3.up * (standHeight - radius);//èƒ¶å›Šä¸Šçƒå¿ƒ
+        if (p1.y < p0.y) p1 = p0;//è¹²ç«™é«˜åº¦å·®ä¸è¶³ä¸€ä¸ªèƒ¶å›Šç›´å¾„æ—¶é€€åŒ–æˆçƒ
 
         Collider[] hits = Physics.OverlapCapsule(p0, p1, radius, ~0, QueryTriggerInteraction.Ignore);
         foreach (Collider hit in hits)
         {
-            if (hit.transform.IsChildOf(transform)) continue;//ºöÂÔ×Ô¼ºÉíÉÏµÄÅö×²Ìå
+            if (hit.transform.IsChildOf(transform)) continue;//å¿½ç•¥è‡ªå·±èº«ä¸Šçš„ç¢°æ’ä½“
             return false;
         }
         return true;
     }
 
     /// <summary>
-    /// ½ÇÉ«ÒÆ¶¯
+    /// è§’è‰²ç§»åŠ¨
     /// </summary>
-    /// <param name="direction">¹éÒ»»¯·½Ïò</param>
-    /// <param name="speed">ÒÆ¶¯ËÙ¶È</param>
+    /// <param name="direction">å½’ä¸€åŒ–æ–¹å‘</param>
+    /// <param name="speed">ç§»åŠ¨é€Ÿåº¦</param>
     public void Moving(Vector3 direction,float speed)
     {
-        //½«´¹Ö±Î»ÒÆºÍË®Æ½Î»ÒÆºÏ²¢µ½Ò»´ÎMoveÖĞ
+        //å°†å‚ç›´ä½ç§»å’Œæ°´å¹³ä½ç§»åˆå¹¶åˆ°ä¸€æ¬¡Moveä¸­
         Vector3 motion = direction * speed * Time.deltaTime + Vector3.up * verticalVelocity * Time.deltaTime;
         characterController.Move(motion);
 
-        //ÌøÔ¾Ê±ÅöÍ·£¬ÊúÖ±ËÙ¶ÈÇåÁã
-        if (verticalVelocity > 0f && (characterController.collisionFlags & CollisionFlags.Above) != 0)//Î»Óë£ºÅĞ¶ÏcollisionFlagsÊÇ·ñ°üº¬CollisionFlags.Above¼´ÊÇ·ñ°üº¬Í·¶¥Åö×²
+        //è·³è·ƒæ—¶ç¢°å¤´ï¼Œç«–ç›´é€Ÿåº¦æ¸…é›¶
+        if (verticalVelocity > 0f && (characterController.collisionFlags & CollisionFlags.Above) != 0)//ä½ä¸ï¼šåˆ¤æ–­collisionFlagsæ˜¯å¦åŒ…å«CollisionFlags.Aboveå³æ˜¯å¦åŒ…å«å¤´é¡¶ç¢°æ’
         {
             verticalVelocity = 0f;
         }
     }
 
     /// <summary>
-    /// ÉèÖÃÈËÎïÒÆ¶¯ÒôĞ§
+    /// è®¾ç½®äººç‰©ç§»åŠ¨éŸ³æ•ˆ
     /// </summary>
-    /// <param name="clip">ÒªÉèÖÃµÄÒôÆµ</param>
-    /// <param name="doPlay">²¥·Å/ÔİÍ£</param>
-    /// <param name="pitch">²¥·Å±¶ÂÊ</param>
+    /// <param name="clip">è¦è®¾ç½®çš„éŸ³é¢‘</param>
+    /// <param name="doPlay">æ’­æ”¾/æš‚åœ</param>
+    /// <param name="pitch">æ’­æ”¾å€ç‡</param>
     public void SetPlayerFootSound(AudioClip clip , bool doPlay , float pitch)
     {
-        //ÔİÍ£ÒôÆµ
+        //æš‚åœéŸ³é¢‘
         if (!doPlay)
         {
             if (footstepSource.isPlaying) footstepSource.Pause();
@@ -332,23 +332,23 @@ public class PlayerController : MonoBehaviour
         if (clip == null) return;
 
         footstepSource.pitch = pitch;
-        if (footstepSource.clip != clip) footstepSource.clip = clip;//»»ËØ²ÄÖØÖÃ²¥·Å½ø¶È
+        if (footstepSource.clip != clip) footstepSource.clip = clip;//æ¢ç´ æé‡ç½®æ’­æ”¾è¿›åº¦
 
-        //²¥·ÅÒôÆµ
+        //æ’­æ”¾éŸ³é¢‘
         if (!footstepSource.isPlaying) footstepSource.Play();
     }
 
     /// <summary>
-    /// ²¥·ÅÒ»´ÎĞÔÒôĞ§£¨ÆğÌø¡¢ÂäµØ£©
+    /// æ’­æ”¾ä¸€æ¬¡æ€§éŸ³æ•ˆï¼ˆèµ·è·³ã€è½åœ°ï¼‰
     /// </summary>
-    /// <param name="clip">Òª²¥·ÅµÄÒôÆµ</param>
-    /// <param name="pitch">²¥·Å±¶ÂÊ</param>
-    /// <param name="volume">ÒôÁ¿</param>
+    /// <param name="clip">è¦æ’­æ”¾çš„éŸ³é¢‘</param>
+    /// <param name="pitch">æ’­æ”¾å€ç‡</param>
+    /// <param name="volume">éŸ³é‡</param>
     public void PlayPlayersfxSound(AudioClip clip , float pitch = 1f , float volume = 1f)
     {
         if (clip == null) return;
 
-        //Ê¹ÓÃPlayOneShotÔÚ¶ÀÁ¢ÒôÔ´ÉÏµş¼Ó²¥·Å£¬²»´ò¶Ï½Å²½Ñ­»·
+        //ä½¿ç”¨PlayOneShotåœ¨ç‹¬ç«‹éŸ³æºä¸Šå åŠ æ’­æ”¾ï¼Œä¸æ‰“æ–­è„šæ­¥å¾ªç¯
         sfxSource.pitch = pitch;
         sfxSource.PlayOneShot(clip , volume);
     }

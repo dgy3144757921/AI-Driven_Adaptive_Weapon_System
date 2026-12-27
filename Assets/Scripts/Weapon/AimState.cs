@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class AimState : WeaponStateBase
 {
@@ -12,35 +12,35 @@ public class AimState : WeaponStateBase
     }
     public override void OnUpdate()
     {
-        if (Weapon.state == WeaponState.Reload) //ÇĞ»»»»µ¯
+        if (Weapon.state == WeaponState.Reload) //åˆ‡æ¢æ¢å¼¹
         {
             Weapon.isAiming = false;
-            Weapon.transform.localPosition = Weapon.defaultPosition;//»Ö¸´Ä¬ÈÏ³ÖÇ¹Î»ÖÃ
+            Weapon.transform.localPosition = Weapon.defaultPosition;//æ¢å¤é»˜è®¤æŒæªä½ç½® 
             Weapon.StateMachine.ChangeState(Weapon.ReloadState);
             return;
         }
 
-        if (Input.GetKeyDown(Weapon.inspectInput)) //ÇĞ»»¼ìÊÓ
+        if (Input.GetKeyDown(Weapon.inspectInput)) //åˆ‡æ¢æ£€è§†
         {
             Weapon.isAiming = false;
             Weapon.StateMachine.ChangeState(Weapon.InspectState);
             return;
         }
 
-        if (Weapon.state == WeaponState.Fire) //ÇĞ»»¿ª»ğ
+        if (Weapon.state == WeaponState.Fire) //åˆ‡æ¢å¼€ç«
         {
-            Weapon.transform.localPosition = Weapon.defaultPosition;//»Ö¸´Ä¬ÈÏ³ÖÇ¹Î»ÖÃ
+            Weapon.transform.localPosition = Weapon.defaultPosition;//æ¢å¤é»˜è®¤æŒæªä½ç½®
             Weapon.StateMachine.ChangeState(Weapon.FireState);
             return;
         }
 
-        if (Weapon.state == WeaponState.AimFire) //ÇĞ»»Ãé×¼¿ª»ğ
+        if (Weapon.state == WeaponState.AimFire) //åˆ‡æ¢ç„å‡†å¼€ç«
         {
             Weapon.StateMachine.ChangeState(Weapon.AimFireState);
             return;
         }
 
-        if (Weapon.state == WeaponState.Idle) //ÇĞ»»´ı»ú
+        if (Weapon.state == WeaponState.Idle) //åˆ‡æ¢å¾…æœº
         {
             Weapon.StateMachine.ChangeState(Weapon.IdleState);
             return;
@@ -48,12 +48,12 @@ public class AimState : WeaponStateBase
         
         if(Weapon.animator.GetCurrentAnimatorStateInfo(0).shortNameHash == Weapon.aimInHash)
         {
-            Weapon.transform.localPosition = Weapon.aimingPosition;//ÇĞ»»ÎäÆ÷³ÖÇ¹Î»ÖÃ
+            Weapon.transform.localPosition = Weapon.aimingPosition;//åˆ‡æ¢æ­¦å™¨æŒæªä½ç½®
         }
     }
     public override void OnExit()
     {
         Weapon.animator.SetBool(Weapon.aimBoolHash, false);
-        if (!Weapon.isAiming) Weapon.StartCoroutine(Weapon.AimOutIEnumerator());//Æô¶¯Ğ­³Ì
+        if (!Weapon.isAiming) Weapon.StartCoroutine(Weapon.AimOutIEnumerator());//å¯åŠ¨åç¨‹
     }
 }

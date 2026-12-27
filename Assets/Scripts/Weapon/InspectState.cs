@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityPipeline.Microsoft.CodeAnalysis.FlowAnalysis;
 
 public class InspectState : WeaponStateBase
@@ -15,31 +15,31 @@ public class InspectState : WeaponStateBase
     }
     public override void OnUpdate()
     {     
-        if (Weapon.state == WeaponState.Reload)//ÇĞ»»Îª»»µ¯×´Ì¬
+        if (Weapon.state == WeaponState.Reload)//åˆ‡æ¢ä¸ºæ¢å¼¹çŠ¶æ€
         {
             Weapon.StateMachine.ChangeState(Weapon.ReloadState);
             return;
         }
 
-        if (Weapon.state == WeaponState.AimFire) //ÇĞ»»Ãé×¼¿ª»ğ
+        if (Weapon.state == WeaponState.AimFire) //åˆ‡æ¢ç„å‡†å¼€ç«
         {
             Weapon.StateMachine.ChangeState(Weapon.AimFireState);
             return;
         }
 
-        if (Weapon.state == WeaponState.Aim) //ÇĞ»»Ãé×¼
+        if (Weapon.state == WeaponState.Aim) //åˆ‡æ¢ç„å‡†
         {
             Weapon.StateMachine.ChangeState(Weapon.AimState);
             return;
         }
 
-        if (Weapon.state == WeaponState.Fire)//ÇĞ»»Îª¿ª»ğ×´Ì¬
+        if (Weapon.state == WeaponState.Fire)//åˆ‡æ¢ä¸ºå¼€ç«çŠ¶æ€
         {
             Weapon.StateMachine.ChangeState(Weapon.FireState);
             return;
         }
 
-        if (Weapon.state == WeaponState.Idle)//ÇĞ»»Îª´ı»ú×´Ì¬
+        if (Weapon.state == WeaponState.Idle)//åˆ‡æ¢ä¸ºå¾…æœºçŠ¶æ€
         {
             Weapon.StateMachine.ChangeState(Weapon.IdleState);
             return;
@@ -47,11 +47,11 @@ public class InspectState : WeaponStateBase
 
         if (Weapon.animator.GetCurrentAnimatorStateInfo(0).shortNameHash == Weapon.inspectHash)
         {
-            enteredInspect = true;//»ìºÏ½áÊøºó¶¯»­×´Ì¬»úÕæÕı½øÈë¼ìÊÓ×´Ì¬
+            enteredInspect = true;//æ··åˆç»“æŸååŠ¨ç”»çŠ¶æ€æœºçœŸæ­£è¿›å…¥æ£€è§†çŠ¶æ€ 
             return;
         }
 
-        if (enteredInspect)//¼ìÊÓ²¥Íê×Ô¶¯¹ı¶É»Øidle
+        if (enteredInspect)//æ£€è§†æ’­å®Œè‡ªåŠ¨è¿‡æ¸¡å›idle
         {
             Weapon.StateMachine.ChangeState(Weapon.IdleState);
         }

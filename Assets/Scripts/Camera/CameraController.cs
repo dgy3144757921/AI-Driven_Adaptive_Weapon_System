@@ -1,32 +1,32 @@
-using Unity.Cinemachine;
+ï»¿using Unity.Cinemachine;
 using UnityEngine;
 /// <summary>
-/// Ïà»ú¿ØÖÆÆ÷
+/// ç›¸æœºæ§åˆ¶å™¨ 
 /// </summary>
 public class CameraController : MonoBehaviour
 {
     private CinemachinePanTilt panTilt;
     private CinemachineCamera cinemachineCamera;
 
-    private PlayerController player;//Íæ¼Ò
-    private Transform followTarget;//Ïà»ú¸úËæµã£¨Player ÏÂµÄ CameraTarget£©
-    private Vector3 followTargetStandPos;//Õ¾Á¢Ê±¸úËæµãµÄ±¾µØÎ»ÖÃ
+    private PlayerController player;//ç©å®¶
+    private Transform followTarget;//ç›¸æœºè·Ÿéšç‚¹ï¼ˆPlayer ä¸‹çš„ CameraTargetï¼‰
+    private Vector3 followTargetStandPos;//ç«™ç«‹æ—¶è·Ÿéšç‚¹çš„æœ¬åœ°ä½ç½®
 
-    private float pitch;//µ±Ç°´¹Ö±Ğı×ª½Ç¶È
-    private float pan;//µ±Ç°Ë®Æ½Ğı×ª½Ç¶È£¨²»º¬ºó×øÁ¦£©
-    private float recoilPitchOffset;//ÉĞÎ´»Ö¸´ÇÒ¾µÍ·Êµ¼ÊÉúĞ§µÄÏòÉÏºó×øÁ¦Æ«ÒÆ
-    private float recoilYawOffset;//ÉĞÎ´»Ö¸´ÇÒ¾µÍ·Êµ¼ÊÉúĞ§µÄË®Æ½ºó×øÁ¦Æ«ÒÆ£¬ÕıÊıÏòÓÒ¡¢¸ºÊıÏò×ó
+    private float pitch;//å½“å‰å‚ç›´æ—‹è½¬è§’åº¦
+    private float pan;//å½“å‰æ°´å¹³æ—‹è½¬è§’åº¦ï¼ˆä¸å«åååŠ›ï¼‰
+    private float recoilPitchOffset;//å°šæœªæ¢å¤ä¸”é•œå¤´å®é™…ç”Ÿæ•ˆçš„å‘ä¸ŠåååŠ›åç§»
+    private float recoilYawOffset;//å°šæœªæ¢å¤ä¸”é•œå¤´å®é™…ç”Ÿæ•ˆçš„æ°´å¹³åååŠ›åç§»ï¼Œæ­£æ•°å‘å³ã€è´Ÿæ•°å‘å·¦
 
-    [Header("Êó±êÁéÃô¶È")] 
-    [Tooltip("Ë®Æ½ÁéÃô¶È")]public float mouseSensitivityX = 0.5f;
-    [Tooltip("Ë®Æ½ÁéÃô¶È")] public float mouseSensitivityY = 0.5f;
+    [Header("é¼ æ ‡çµæ•åº¦")] 
+    [Tooltip("æ°´å¹³çµæ•åº¦")]public float mouseSensitivityX = 0.5f;
+    [Tooltip("æ°´å¹³çµæ•åº¦")] public float mouseSensitivityY = 0.5f;
 
-    [Header("´¹Ö±Ğı×ªÏŞÖÆ")]
+    [Header("å‚ç›´æ—‹è½¬é™åˆ¶")]
     public float minPitch = -70f;
     public float maxPitch = 70f;
 
-    [Header("ÏÂ¶×ÊÓ½Ç")]
-    [Tooltip("ÏÂ¶×Ê±Ïà»úËæ¶××ËÏÂ½µµÄ¸ß¶È")] public float crouchCameraOffset = 1f;
+    [Header("ä¸‹è¹²è§†è§’")]
+    [Tooltip("ä¸‹è¹²æ—¶ç›¸æœºéšè¹²å§¿ä¸‹é™çš„é«˜åº¦")] public float crouchCameraOffset = 1f;
 
     private void Awake()
     {
@@ -41,20 +41,20 @@ public class CameraController : MonoBehaviour
 
         if (panTilt == null) return;
 
-        //³õÊ¼»¯¸©Ñö½Ç
+        //åˆå§‹åŒ–ä¿¯ä»°è§’
         pitch = panTilt.TiltAxis.Value;
 
-        //ÏŞÖÆ¸©Ñö½Ç¶È
+        //é™åˆ¶ä¿¯ä»°è§’åº¦
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
-        //³õÊ¼»¯Ë®Æ½½Ç²¢¼ÇÂ¼ÎªÊó±ê¿ØÖÆµÄ»ù×¼½Ç
+        //åˆå§‹åŒ–æ°´å¹³è§’å¹¶è®°å½•ä¸ºé¼ æ ‡æ§åˆ¶çš„åŸºå‡†è§’
         pan = panTilt.PanAxis.Value;
 
-        //½«»ù×¼½Ç¸³¸øCinemachine
+        //å°†åŸºå‡†è§’èµ‹ç»™Cinemachine
         panTilt.TiltAxis.Value = pitch;
         panTilt.PanAxis.Value = pan;
 
-        //Òş²ØÊó±ê¹â±ê£¬°´Esc»Ö¸´ÏÔÊ¾
+        //éšè—é¼ æ ‡å…‰æ ‡ï¼ŒæŒ‰Escæ¢å¤æ˜¾ç¤º
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -64,26 +64,26 @@ public class CameraController : MonoBehaviour
     {
         if (panTilt == null) return;
 
-        //»ñÈ¡Êó±êÊäÈë
+        //è·å–é¼ æ ‡è¾“å…¥
         float mouseX = Input.GetAxis("Mouse X");
         float mouseY = Input.GetAxis("Mouse Y");
         ApplyLook(mouseX, mouseY);
 
-        //°´Esc»Ö¸´¹â±êÏÔÊ¾
+        //æŒ‰Escæ¢å¤å…‰æ ‡æ˜¾ç¤º
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
 
-        //°´Êó±ê×ó¼üÒş²Ø¹â±ê
+        //æŒ‰é¼ æ ‡å·¦é”®éšè—å…‰æ ‡
         if (Input.GetMouseButtonDown(0))
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
 
-        //ÏÂ¶×Ê±Ñ¹µÍ¸úËæµã£¬ÊÓ½ÇÍ¬²½ÏÂ½µ
+        //ä¸‹è¹²æ—¶å‹ä½è·Ÿéšç‚¹ï¼Œè§†è§’åŒæ­¥ä¸‹é™
         if (followTarget != null)
         {
             Vector3 pos = followTargetStandPos;
@@ -93,12 +93,12 @@ public class CameraController : MonoBehaviour
     }
 
     /// <summary>
-    /// Ïà»ú¿ØÖÆÆ÷°ó¶¨µÄÍæ¼Ò
+    /// ç›¸æœºæ§åˆ¶å™¨ç»‘å®šçš„ç©å®¶
     /// </summary>
     public PlayerController Player => player;
 
     /// <summary>
-    /// ÕÒµ½ Player ÏÂµÄÏà»ú¸úËæµã£¬²¢¼ÇÂ¼Õ¾Á¢Ê±µÄ±¾µØ¸ß¶È
+    /// æ‰¾åˆ° Player ä¸‹çš„ç›¸æœºè·Ÿéšç‚¹ï¼Œå¹¶è®°å½•ç«™ç«‹æ—¶çš„æœ¬åœ°é«˜åº¦
     /// </summary>
     private void InitFollowTarget()
     {
@@ -106,21 +106,21 @@ public class CameraController : MonoBehaviour
         if (player == null || cinemachineCamera == null) return;
 
         Transform target = cinemachineCamera.Target.TrackingTarget;
-        if (target == null || !target.IsChildOf(player.transform)) return;//Èô²»ÊÇÍæ¼ÒµÄ×ÓÎïÌå²»½Ó¹Ü
+        if (target == null || !target.IsChildOf(player.transform)) return;//è‹¥ä¸æ˜¯ç©å®¶çš„å­ç‰©ä½“ä¸æ¥ç®¡
 
         followTarget = target;
         followTargetStandPos = target.localPosition;
     }
 
     /// <summary>
-    /// Ó¦ÓÃÊó±êÊÓ½ÇÊäÈë£ºÏòÉÏ»òÎ´ÊÜºó×øÁ¦Ó°ÏìÊ±Õı³£×ª¶¯£»´æÔÚºó×øÁ¦Ê±£¬ÏòÏÂÑ¹Ç¹ÓÅÏÈµÖ¿ÛÎ´»Ö¸´µÄºó×øÁ¦
+    /// åº”ç”¨é¼ æ ‡è§†è§’è¾“å…¥ï¼šå‘ä¸Šæˆ–æœªå—åååŠ›å½±å“æ—¶æ­£å¸¸è½¬åŠ¨ï¼›å­˜åœ¨åååŠ›æ—¶ï¼Œå‘ä¸‹å‹æªä¼˜å…ˆæŠµæ‰£æœªæ¢å¤çš„åååŠ›
     /// </summary>
     private void ApplyLook(float mouseX, float mouseY)
     {
-        //Êó±êÊäÈëµÄË®Æ½Ğı×ª£ºÊó±êÏòÓÒÒÆ¶¯²úÉúµÄ×ª½ÇÎªÕı
+        //é¼ æ ‡è¾“å…¥çš„æ°´å¹³æ—‹è½¬ï¼šé¼ æ ‡å‘å³ç§»åŠ¨äº§ç”Ÿçš„è½¬è§’ä¸ºæ­£
         float yawDelta = mouseX * mouseSensitivityX;
 
-        //Ë®Æ½·½Ïò´æÔÚÎ´»Ö¸´µÄºó×øÁ¦Ê±£¬·´·½ÏòµÄÊó±êÎ»ÒÆÓÅÏÈÓÃÓÚµÖ¿ÛËü
+        //æ°´å¹³æ–¹å‘å­˜åœ¨æœªæ¢å¤çš„åååŠ›æ—¶ï¼Œåæ–¹å‘çš„é¼ æ ‡ä½ç§»ä¼˜å…ˆç”¨äºæŠµæ‰£å®ƒ
         if (recoilYawOffset > 0f && yawDelta < 0f)
         {
             float compensated = Mathf.Max(yawDelta, -recoilYawOffset);
@@ -134,38 +134,38 @@ public class CameraController : MonoBehaviour
             yawDelta -= compensated;
         }
 
-        pan += yawDelta;//½«¼ÆËãºóµÄ±¾Ö¡Ë®Æ½Î»ÒÆÀÛ¼Óµ½×ÜË®Æ½Î»ÒÆÉÏ
+        pan += yawDelta;//å°†è®¡ç®—åçš„æœ¬å¸§æ°´å¹³ä½ç§»ç´¯åŠ åˆ°æ€»æ°´å¹³ä½ç§»ä¸Š
 
-        //Êó±êÊäÈëµÄ´¹Ö±Ğı×ª£ºÊó±êÏòÏÂÒÆ¶¯²úÉúµÄ×ª½ÇÎªÕı
+        //é¼ æ ‡è¾“å…¥çš„å‚ç›´æ—‹è½¬ï¼šé¼ æ ‡å‘ä¸‹ç§»åŠ¨äº§ç”Ÿçš„è½¬è§’ä¸ºæ­£
         float pitchDelta = -mouseY * mouseSensitivityY;
 
-        //»¹ÓĞºó×øÁ¦Î´»Ö¸´Ê±£¬ÏòÏÂÑ¹Ç¹µÄÊó±êÎ»ÒÆÓÅÏÈµÖ¿ÛÎ´»Ö¸´µÄºó×øÁ¦£¬¶à³öµÄ²¿·Ö²Å¸Ä±ä»ù×¼¸©Ñö½Ç
+        //è¿˜æœ‰åååŠ›æœªæ¢å¤æ—¶ï¼Œå‘ä¸‹å‹æªçš„é¼ æ ‡ä½ç§»ä¼˜å…ˆæŠµæ‰£æœªæ¢å¤çš„åååŠ›ï¼Œå¤šå‡ºçš„éƒ¨åˆ†æ‰æ”¹å˜åŸºå‡†ä¿¯ä»°è§’
         if (pitchDelta > 0f && recoilPitchOffset > 0f)
         {
-            float compensated = Mathf.Min(pitchDelta, recoilPitchOffset);//±¾´ÎÏòÏÂÎ»ÒÆÖĞÓÃÓÚ¡°³¥»¹ºó×øÁ¦¡±µÄ½Ç¶È£¬È¡Á½Õß½ÏĞ¡Öµ£¬±£Ö¤²»»áµÖ¿Û³¬¹ıÊ£Óàºó×øÁ¦
-            recoilPitchOffset -= compensated;//¼õµôÖ÷¶¯Ñ¹Ç¹ºóÊ£ÓàµÄºó×øÁ¦Ôì³ÉµÄÊµ¼ÊÏòÉÏÎ»ÒÆ
-            pitchDelta -= compensated;//ÊúÖ±·½ÏòÊµ¼ÊÎ»ÒÆ
+            float compensated = Mathf.Min(pitchDelta, recoilPitchOffset);//æœ¬æ¬¡å‘ä¸‹ä½ç§»ä¸­ç”¨äºâ€œå¿è¿˜åååŠ›â€çš„è§’åº¦ï¼Œå–ä¸¤è€…è¾ƒå°å€¼ï¼Œä¿è¯ä¸ä¼šæŠµæ‰£è¶…è¿‡å‰©ä½™åååŠ›
+            recoilPitchOffset -= compensated;//å‡æ‰ä¸»åŠ¨å‹æªåå‰©ä½™çš„åååŠ›é€ æˆçš„å®é™…å‘ä¸Šä½ç§»
+            pitchDelta -= compensated;//ç«–ç›´æ–¹å‘å®é™…ä½ç§»
         }
 
-        pitch = Mathf.Clamp(pitch + pitchDelta, minPitch, maxPitch);//½«¼ÆËãºóµÄ±¾Ö¡´¹Ö±Î»ÒÆÀÛ¼Óµ½×Ü´¹Ö±Î»ÒÆÉÏ²¢ÏŞÖÆ¸©Ñö½Ç¶È
-        ApplyAimRotation();//ÔÚÊó±ê»ù×¼½ÇÉÏµş¼Óºó×øÁ¦Æ«ÒÆºó¸³¸øCinemachine
+        pitch = Mathf.Clamp(pitch + pitchDelta, minPitch, maxPitch);//å°†è®¡ç®—åçš„æœ¬å¸§å‚ç›´ä½ç§»ç´¯åŠ åˆ°æ€»å‚ç›´ä½ç§»ä¸Šå¹¶é™åˆ¶ä¿¯ä»°è§’åº¦
+        ApplyAimRotation();//åœ¨é¼ æ ‡åŸºå‡†è§’ä¸Šå åŠ åååŠ›åç§»åèµ‹ç»™Cinemachine
     }
 
     /// <summary>
-    /// µ±Ç°ÉĞÎ´»Ö¸´¡¢ÇÒ¾µÍ·Êµ¼ÊÉúĞ§µÄÏòÉÏºó×øÁ¦Æ«ÒÆ£¬ÒÑ¼ÆÈëÑö½ÇÉÏÏŞºÍÍæ¼ÒÑ¹Ç¹µÖ¿Û
+    /// å½“å‰å°šæœªæ¢å¤ã€ä¸”é•œå¤´å®é™…ç”Ÿæ•ˆçš„å‘ä¸ŠåååŠ›åç§»ï¼Œå·²è®¡å…¥ä»°è§’ä¸Šé™å’Œç©å®¶å‹æªæŠµæ‰£
     /// </summary>
     public float AppliedRecoilPitch => recoilPitchOffset;
 
     /// <summary>
-    /// µ±Ç°ÉĞÎ´»Ö¸´¡¢ÇÒ¾µÍ·Êµ¼ÊÉúĞ§µÄË®Æ½ºó×øÁ¦Æ«ÒÆ£¬ÕıÊıÏòÓÒ£¬¸ºÊıÏò×ó
+    /// å½“å‰å°šæœªæ¢å¤ã€ä¸”é•œå¤´å®é™…ç”Ÿæ•ˆçš„æ°´å¹³åååŠ›åç§»ï¼Œæ­£æ•°å‘å³ï¼Œè´Ÿæ•°å‘å·¦
     /// </summary>
     public float AppliedRecoilYaw => recoilYawOffset;
 
     /// <summary>
-    /// Í¬Ê±ÉèÖÃ´¹Ö±ÏòÉÏºÍË®Æ½·½ÏòµÄºó×øÁ¦Æ«ÒÆ£¬ÓÉ RecoilController ÔÚ¿ª»ğ¡¢»Ö¸´ºÍÍ¬²½Ê±µ÷ÓÃ
+    /// åŒæ—¶è®¾ç½®å‚ç›´å‘ä¸Šå’Œæ°´å¹³æ–¹å‘çš„åååŠ›åç§»ï¼Œç”± RecoilController åœ¨å¼€ç«ã€æ¢å¤å’ŒåŒæ­¥æ—¶è°ƒç”¨
     /// </summary>
-    /// <param name="upwardDegrees">ÏòÉÏÌ§ÆğµÄ½Ç¶È</param>
-    /// <param name="rightDegrees">Ë®Æ½Æ«ÒÆµÄ½Ç¶È£¬ÕıÊıÏòÓÒ£¬¸ºÊıÏò×ó</param>
+    /// <param name="upwardDegrees">å‘ä¸ŠæŠ¬èµ·çš„è§’åº¦</param>
+    /// <param name="rightDegrees">æ°´å¹³åç§»çš„è§’åº¦ï¼Œæ­£æ•°å‘å³ï¼Œè´Ÿæ•°å‘å·¦</param>
     public void SetRecoilOffset(float upwardDegrees, float rightDegrees)
     {
         recoilPitchOffset = Mathf.Max(0f, upwardDegrees);
@@ -174,7 +174,7 @@ public class CameraController : MonoBehaviour
     }
 
     /// <summary>
-    /// Ó¦ÓÃºó×øÁ¦Æ«ÒÆ£ºÖ»¸Ä±ä¾µÍ·µÄÊµ¼Ê¸©ÑöºÍË®Æ½³¯Ïò£¬²»ĞŞ¸ÄÊó±ê¿ØÖÆµÄ»ù×¼½Ç£¬»Ö¸´ºó»Øµ½Ô­Ãé×¼·½Ïò
+    /// åº”ç”¨åååŠ›åç§»ï¼šåªæ”¹å˜é•œå¤´çš„å®é™…ä¿¯ä»°å’Œæ°´å¹³æœå‘ï¼Œä¸ä¿®æ”¹é¼ æ ‡æ§åˆ¶çš„åŸºå‡†è§’ï¼Œæ¢å¤åå›åˆ°åŸç„å‡†æ–¹å‘
     /// </summary>
     private void ApplyAimRotation()
     {
@@ -185,11 +185,11 @@ public class CameraController : MonoBehaviour
             return;
         }
 
-        //Cinemachine µÄ TiltAxis ÕıÖµÏòÏÂ¡¢PanAxis ÕıÖµÏòÓÒ£ºÏòÉÏºó×øÁ¦´Ó¸©Ñö»ù×¼ÖĞ¼õÈ¥£¬Ë®Æ½ºó×øÁ¦Ö±½Óµş¼Óµ½Ë®Æ½»ù×¼
+        //Cinemachine çš„ TiltAxis æ­£å€¼å‘ä¸‹ã€PanAxis æ­£å€¼å‘å³ï¼šå‘ä¸ŠåååŠ›ä»ä¿¯ä»°åŸºå‡†ä¸­å‡å»ï¼Œæ°´å¹³åååŠ›ç›´æ¥å åŠ åˆ°æ°´å¹³åŸºå‡†
         float tilt = Mathf.Clamp(pitch - recoilPitchOffset, minPitch, maxPitch);
         panTilt.TiltAxis.Value = tilt;
         panTilt.PanAxis.Value = pan + recoilYawOffset;
 
-        recoilPitchOffset = Mathf.Max(0f, pitch - tilt);//Ö»±£Áô¾µÍ·Êµ¼ÊÉúĞ§ÇÒÉĞÎ´»Ö¸´µÄ¸©ÑöÆ«ÒÆ
+        recoilPitchOffset = Mathf.Max(0f, pitch - tilt);//åªä¿ç•™é•œå¤´å®é™…ç”Ÿæ•ˆä¸”å°šæœªæ¢å¤çš„ä¿¯ä»°åç§»
     }
 }

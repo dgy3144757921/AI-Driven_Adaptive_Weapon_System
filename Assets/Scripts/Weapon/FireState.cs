@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class FireState : WeaponStateBase
 {
@@ -13,42 +13,42 @@ public class FireState : WeaponStateBase
 
     public override void OnUpdate()
     {    
-        if (Weapon.state == WeaponState.Reload)//ÇĞ»»Îª»»µ¯×´Ì¬
+        if (Weapon.state == WeaponState.Reload)//åˆ‡æ¢ä¸ºæ¢å¼¹çŠ¶æ€
         {
             Weapon.StateMachine.ChangeState(Weapon.ReloadState);
             return;
         }
 
-        if (Weapon.state == WeaponState.AimFire) //ÇĞ»»Ãé×¼¿ª»ğ
+        if (Weapon.state == WeaponState.AimFire) //åˆ‡æ¢ç„å‡†å¼€ç«
         {
             Weapon.StateMachine.ChangeState(Weapon.AimFireState);
             return;
         }
 
-        if (Weapon.state == WeaponState.Aim) //ÇĞ»»Ãé×¼
+        if (Weapon.state == WeaponState.Aim) //åˆ‡æ¢ç„å‡†
         {
             Weapon.StateMachine.ChangeState(Weapon.AimState);
             return;
         }
 
-        if (Weapon.state == WeaponState.Inspect) //ÇĞ»»¼ìÊÓ
+        if (Weapon.state == WeaponState.Inspect) //åˆ‡æ¢æ£€è§†
         {
             Weapon.StateMachine.ChangeState(Weapon.InspectState);
             return;
         }
 
-        if (Weapon.state == WeaponState.Idle)//ÇĞ»»Îª´ı»ú×´Ì¬
+        if (Weapon.state == WeaponState.Idle)//åˆ‡æ¢ä¸ºå¾…æœºçŠ¶æ€ 
         {
             Weapon.StateMachine.ChangeState(Weapon.IdleState);
             return;
         }
 
-        if (Time.time < Weapon.nextFireTime) return;//Éä»÷¼ä¸ôÎ´µ½£¬°´×¡Ê±µÈµ½ÀäÈ´½áÊøÔÙ¿ª»ğ
+        if (Time.time < Weapon.nextFireTime) return;//å°„å‡»é—´éš”æœªåˆ°ï¼ŒæŒ‰ä½æ—¶ç­‰åˆ°å†·å´ç»“æŸå†å¼€ç«
 
-        //×¼ĞÇÀ©É¢
+        //å‡†æ˜Ÿæ‰©æ•£
         Weapon.crosshair.ExpandCross(20);
 
-        //½»²æµ­Èë²¥·Å¿ª»ğ¶¯»­£¬ÒôĞ§¡¢ÌØĞ§¡¢µ¯µÀÓëµ¯Ò©ÏûºÄ½»ÓÉ¶¯»­ÊÂ¼ş OnFire ´¦Àí
+        //äº¤å‰æ·¡å…¥æ’­æ”¾å¼€ç«åŠ¨ç”»ï¼ŒéŸ³æ•ˆã€ç‰¹æ•ˆã€å¼¹é“ä¸å¼¹è¯æ¶ˆè€—äº¤ç”±åŠ¨ç”»äº‹ä»¶ OnFire å¤„ç†
         Weapon.animator.CrossFadeInFixedTime(Weapon.fireHash, 0.1f);
     }
 

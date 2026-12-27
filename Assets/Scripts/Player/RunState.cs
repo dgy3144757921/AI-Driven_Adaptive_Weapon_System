@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class RunState : PlayerStateBase
 {
@@ -8,33 +8,33 @@ public class RunState : PlayerStateBase
 
     public override void OnEnter()
     {
-        Player.weapon.animator.SetBool(Player.weapon.runBoolHash, true);//²¥·ÅÎäÆ÷¶¯»­
-        Player.SetMovementSpread(Player.runSpread);//ÉèÖÃ×¼ĞÇÀ©É¢
+        Player.weapon.animator.SetBool(Player.weapon.runBoolHash, true);//æ’­æ”¾æ­¦å™¨åŠ¨ç”»
+        Player.SetMovementSpread(Player.runSpread);//è®¾ç½®å‡†æ˜Ÿæ‰©æ•£
 
         Player.moveSpeed = Player.runSpeed;
-        Player.SetPlayerFootSound(Player.runSound, true , 1.5f);//ÔÚ OnEnter Á¢¿ÌÆğ²¥£¬±ÜÃâ×´Ì¬ÇĞ»»ÂıÒ»Ö¡
+        Player.SetPlayerFootSound(Player.runSound, true , 1.5f);//åœ¨ OnEnter ç«‹åˆ»èµ·æ’­ï¼Œé¿å…çŠ¶æ€åˆ‡æ¢æ…¢ä¸€å¸§
     }
     public override void OnUpdate()
     {
-        if (Player.vState == VerticalState.fall)//ÇĞ»»ÏÂÂä
+        if (Player.vState == VerticalState.fall)//åˆ‡æ¢ä¸‹è½
         {
             Player.StateMachine.ChangeState(Player.FallState);
             return;
         }
 
-        if (Player.hState == HorizontalState.idle)//ÇĞ»»´ı»ú
+        if (Player.hState == HorizontalState.idle)//åˆ‡æ¢å¾…æœº
         {
             Player.StateMachine.ChangeState(Player.IdleState);
             return;
         }
 
-        if (Player.hState == HorizontalState.walk)//ÇĞ»»ĞĞ×ß
+        if (Player.hState == HorizontalState.walk)//åˆ‡æ¢è¡Œèµ°
         {
             Player.StateMachine.ChangeState(Player.WalkState);
             return;
         }
 
-        if(Player.hState == HorizontalState.crouch)//ÇĞ»»ÏÂ¶×
+        if(Player.hState == HorizontalState.crouch)//åˆ‡æ¢ä¸‹è¹²
         {
             Player.StateMachine.ChangeState(Player.CrouchState);
             return;
@@ -42,8 +42,8 @@ public class RunState : PlayerStateBase
     }
     public override void OnExit()
     {
-        Player.weapon.animator.SetBool(Player.weapon.runBoolHash, false);//Í£Ö¹ÎäÆ÷¶¯»­
-        Player.SetMovementSpread(0f);//½«Íæ¼ÒÒÆ¶¯Ôì³ÉµÄ×¼ĞÇÀ©É¢¹éÁã
+        Player.weapon.animator.SetBool(Player.weapon.runBoolHash, false);//åœæ­¢æ­¦å™¨åŠ¨ç”» 
+        Player.SetMovementSpread(0f);//å°†ç©å®¶ç§»åŠ¨é€ æˆçš„å‡†æ˜Ÿæ‰©æ•£å½’é›¶
         Player.SetPlayerFootSound(Player.runSound, false , 1.5f);
     }
 }

@@ -1,9 +1,9 @@
-using JetBrains.Annotations;
+ï»¿using JetBrains.Annotations;
 using UnityEngine;
 
 public class ReloadState : WeaponStateBase
 {
-    int currentHash;//±¾´Î²¥·ÅµÄ¶¯»­ID
+    int currentHash;//æœ¬æ¬¡æ’­æ”¾çš„åŠ¨ç”»ID
 
     public ReloadState(Weapon_AutomaticGun weapon) : base(weapon)
     {
@@ -11,9 +11,9 @@ public class ReloadState : WeaponStateBase
 
     public override void OnEnter()
     {
-        Weapon.FireRequested = false;//¶ªÆú»»µ¯Ç°»º´æµÄµã»÷£¬±ÜÃâ»»µ¯½áÊøºó×Ô¶¯¿ª»ğ
+        Weapon.FireRequested = false;//ä¸¢å¼ƒæ¢å¼¹å‰ç¼“å­˜çš„ç‚¹å‡»ï¼Œé¿å…æ¢å¼¹ç»“æŸåè‡ªåŠ¨å¼€ç«
 
-        //¸ù¾İµ±Ç°µ¯Ï»ÊÇ·ñÓĞÊ£Óà×Óµ¯ÅĞ¶Ï²¥·Å¶ÔÓ¦¶¯»­¼°ÒôÆµ
+        //æ ¹æ®å½“å‰å¼¹åŒ£æ˜¯å¦æœ‰å‰©ä½™å­å¼¹åˆ¤æ–­æ’­æ”¾å¯¹åº”åŠ¨ç”»åŠéŸ³é¢‘ 
         currentHash = Weapon.currentBullet > 0
             ? Weapon.reloadAmmoLeftHash : Weapon.reloadOutOfAmmoHash;
 
@@ -25,16 +25,16 @@ public class ReloadState : WeaponStateBase
     }
     public override void OnUpdate()
     {
-        //¶¯»­²¥·ÅÍê±Ï×Ô¶¯ÇĞ»»»Ø´ı»ú×´Ì¬£¬ÆÚ¼ä²»ÄÜ±»ÆäËû¶¯»­´ò¶Ï
+        //åŠ¨ç”»æ’­æ”¾å®Œæ¯•è‡ªåŠ¨åˆ‡æ¢å›å¾…æœºçŠ¶æ€ï¼ŒæœŸé—´ä¸èƒ½è¢«å…¶ä»–åŠ¨ç”»æ‰“æ–­
         if (Weapon.onReloadFinished || Weapon.animator.GetCurrentAnimatorStateInfo(0).shortNameHash != currentHash)
         {
             Weapon.StateMachine.ChangeState(Weapon.IdleState);
         }
 
-        Weapon.crosshair.ShrinkCross(Weapon.crosshair.reloadRecoverSpeed);//»»µ¯Ê±×¼ĞÇ»ØËõ
+        Weapon.crosshair.ShrinkCross(Weapon.crosshair.reloadRecoverSpeed);//æ¢å¼¹æ—¶å‡†æ˜Ÿå›ç¼©
     }
     public override void OnExit()
     {
-        Weapon.onReloadFinished = false;//ÖØÖÃ²¥·ÅÍê³É±ê¼ÇÎ»
+        Weapon.onReloadFinished = false;//é‡ç½®æ’­æ”¾å®Œæˆæ ‡è®°ä½
     }
 }

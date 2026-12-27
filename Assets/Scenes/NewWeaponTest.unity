@@ -176,6 +176,51 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5804e7bef9ea51349a948a914029d8e1, type: 3}
+--- !u!1 &35632483
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 35632485}
+  - component: {fileID: 35632484}
+  m_Layer: 0
+  m_Name: MySQLTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &35632484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 35632483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8ed43a7bccc69c4e9724a8d29c97607, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MySQLTest
+  connectionString: Server=127.0.0.1;Port=3306;Database=weapon_system;User ID=weapon_app;Password=Weapon_App_2026_ChangeMe;SslMode=None;ConnectionTimeout=5;DefaultCommandTimeout=5;
+--- !u!4 &35632485
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 35632483}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.03247, y: 0.56647, z: -4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &68805842
 GameObject:
   m_ObjectHideFlags: 0
@@ -16170,3 +16215,4 @@ SceneRoots:
   - {fileID: 223735805}
   - {fileID: 1055568410}
   - {fileID: 175534916}
+  - {fileID: 35632485}
