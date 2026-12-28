@@ -13243,6 +13243,8 @@ MonoBehaviour:
   aimingSpreadFactor: 2
   bulletForce: 200
   bulletMag: 25
+  bodyDamage: 50
+  headDamage: 100
   viewCamera: {fileID: 0}
   normalFieldOfView: 60
   aimingFieldOfView: 30

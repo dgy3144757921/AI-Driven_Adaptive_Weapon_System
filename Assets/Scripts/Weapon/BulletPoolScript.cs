@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections;
 
 public class BulletPoolScript : MonoBehaviour {
@@ -23,10 +23,13 @@ public class BulletPoolScript : MonoBehaviour {
 	[Tooltip("Leave empty to find the ObjectPool on a parent automatically")]
 	public ObjectPool objectPool;
 
+	private Weapon_AutomaticGun shooter;
 	private Rigidbody bulletRigidbody;
 	private TrailRenderer bulletTrail;
 	private ParticleSystem[] bulletParticles;
 	private bool isReleased;
+	private float maxTravelDistance = Mathf.Infinity;
+	private Vector3 launchPosition;
 
 	private void Awake () 
 	{
@@ -47,6 +50,8 @@ public class BulletPoolScript : MonoBehaviour {
 	private void OnEnable () 
 	{
 		isReleased = false;
+		shooter = null;
+		maxTravelDistance = Mathf.Infinity;
 		ResetState ();
 
 		//Sync rigidbody to the spawn pose so interpolation does not draw from the old position
@@ -55,6 +60,8 @@ public class BulletPoolScript : MonoBehaviour {
 			bulletRigidbody.position = transform.position;
 			bulletRigidbody.rotation = transform.rotation;
 		}
+
+		launchPosition = transform.position;
 
 		//ParticleSystem only auto-plays on first creation, restart it on every reuse
 		if (bulletParticles != null)
@@ -75,7 +82,45 @@ public class BulletPoolScript : MonoBehaviour {
 	private void OnDisable () 
 	{
 		StopAllCoroutines ();
+		maxTravelDistance = Mathf.Infinity;
 		ResetState ();
+	}
+
+	//Called by the weapon right after taking this bullet from the pool; range is measured from the launch point
+	public void SetMaxTravelDistance (float maxDistance)
+	{
+		maxTravelDistance = Mathf.Max (0f, maxDistance);
+	}
+
+	//Called by the weapon right after taking this bullet from the pool
+	public void SetShooter (Weapon_AutomaticGun weapon)
+	{
+		shooter = weapon;
+	}
+
+	private bool IsWithinRange (Vector3 worldPoint)
+	{
+		if (float.IsInfinity (maxTravelDistance))
+		{
+			return true;
+		}
+		return (worldPoint - launchPosition).sqrMagnitude <= maxTravelDistance * maxTravelDistance;
+	}
+
+	private void FixedUpdate () 
+	{
+		if (float.IsInfinity (maxTravelDistance))
+		{
+			return;
+		}
+
+		//Release at the end of the physics step that reaches the range limit
+		Vector3 position = bulletRigidbody != null ? bulletRigidbody.position : transform.position;
+		Vector3 offset = position - launchPosition;
+		if (offset.sqrMagnitude >= maxTravelDistance * maxTravelDistance)
+		{
+			ReleaseBullet ();
+		}
 	}
 
 	private void ResetState () 
@@ -127,6 +172,14 @@ public class BulletPoolScript : MonoBehaviour {
 	//If the bullet collides with anything
 	private void OnCollisionEnter (Collision collision) 
 	{
+		//A collision reported after the bullet crossed the weapon's range must have no gameplay effect
+		Vector3 impactPoint = collision.contactCount > 0 ? collision.GetContact (0).point : transform.position;
+		if (!IsWithinRange (impactPoint))
+		{
+			ReleaseBullet ();
+			return;
+		}
+
 		//If destroy on impact is false, start 
 		//coroutine with random destroy timer
 		if (!destroyOnImpact) 
@@ -195,12 +248,30 @@ public class BulletPoolScript : MonoBehaviour {
 			ReleaseBullet ();
 		}
 
-		//If bullet collides with "Target" tag
-		if (collision.transform.tag == "Target") 
+		//头部/身体受击碰撞体通过Tag区分部位
+		bool hitHead = collision.gameObject.CompareTag("TargetHead");
+		if (hitHead || collision.gameObject.CompareTag("TargetBody")) 
 		{
-			//Toggle "isHit" on target object
-			collision.transform.gameObject.GetComponent
-				<TargetScript>().isHit = true;
+			//受击碰撞体挂在靶子模型下，TargetHealth在父节点上
+			TargetHealth targetHealth = collision.gameObject.GetComponentInParent<TargetHealth>();
+			if (targetHealth != null && shooter != null)
+			{
+				//弹丸只上报命中和发射枪械；靶子按Tag确定部位并读取枪械的伤害属性计算本次伤害
+				targetHealth.OnHit(shooter, hitHead ? HitZone.Head : HitZone.Body);
+			}
+			//Return bullet object to pool
+			ReleaseBullet ();
+		}
+
+		//未挂载TargetHealth的旧靶子仍使用原来的Target标签逻辑
+		else if (collision.transform.tag == "Target") 
+		{
+			TargetHealth targetHealth = collision.gameObject.GetComponent<TargetHealth>();
+			if (targetHealth == null)
+			{
+				TargetScript targetScript = collision.gameObject.GetComponent<TargetScript>();
+				if (targetScript != null) targetScript.isHit = true;
+			}
 			//Return bullet object to pool
 			ReleaseBullet ();
 		}

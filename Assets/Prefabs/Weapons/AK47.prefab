@@ -519,6 +519,8 @@ MonoBehaviour:
   aimingSpreadFactor: 4
   bulletForce: 150
   bulletMag: 30
+  bodyDamage: 50
+  headDamage: 100
   viewCamera: {fileID: 0}
   normalFieldOfView: 60
   aimingFieldOfView: 40

@@ -14,21 +14,21 @@ public sealed class MySQLTest : MonoBehaviour
     {
         try
         {
-            await using var connection = new MySqlConnection(connectionString);//创建连接对象
+            await using MySqlConnection connection = new MySqlConnection(connectionString);//创建连接对象
             await connection.OpenAsync();//异步建立 TCP 连接、进行 MySQL 握手和账号认证
             Debug.Log("MySQL 已连接，服务器版本：" + connection.ServerVersion);
 
             // 查询
-            await using (var read = new MySqlCommand(
+            await using (MySqlCommand readCommand = new MySqlCommand(
                 "SELECT id, name, damage FROM weapon_profiles ORDER BY id;", connection))//创建查询命令
-            await using (var reader = await read.ExecuteReaderAsync())//异步查询，返回值存入reader
+            await using (MySqlDataReader reader = await readCommand.ExecuteReaderAsync())//异步查询，返回值存入reader
             {
                 while (await reader.ReadAsync())
                 {
                     Debug.Log(
-                        $"id={reader.GetInt64(0)}, " +
-                        $"name={reader.GetString(1)}, " +
-                        $"damage={reader.GetInt32(2)}");
+                        $"|id={reader.GetInt64(0)} |" +
+                        $"name={reader.GetString(1)}| " +
+                        $"damage={reader.GetInt32(2)}|\n");
                 }
             }
 
@@ -38,11 +38,11 @@ public sealed class MySQLTest : MonoBehaviour
                 VALUES (@name, @damage)
                 ON DUPLICATE KEY UPDATE damage = VALUES(damage);";
 
-            await using var write = new MySqlCommand(sql, connection);//创建写入命令 
-            write.Parameters.AddWithValue("@name", "测试武器");
-            write.Parameters.AddWithValue("@damage", 35);
+            await using MySqlCommand writeCommand = new MySqlCommand(sql, connection);//创建写入命令 
+            writeCommand.Parameters.AddWithValue("@name", "测试武器");
+            writeCommand.Parameters.AddWithValue("@damage", 35);
 
-            int affected = await write.ExecuteNonQueryAsync();//异步执行写入，返回受影响行数
+            int affected = await writeCommand.ExecuteNonQueryAsync();//异步执行写入，返回受影响行数
             Debug.Log("写入完成，受影响行数：" + affected);
         }
         catch (Exception ex)

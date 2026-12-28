@@ -5,6 +5,11 @@ TagManager:
   serializedVersion: 3
   tags:
   - Metal
+  - Target
+  - Head
+  - Body
+  - TargetHead
+  - TargetBody
   layers:
   - Default
   - TransparentFX

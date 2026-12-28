@@ -90,6 +90,10 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [NonSerialized][Tooltip("当前弹夹剩余子弹")] public int currentBullet;
     [Tooltip("备弹数量")] private int extraBullet;
 
+    [Header("伤害")]
+    [Tooltip("命中身体时扣除的生命值")] public int bodyDamage = 50;
+    [Tooltip("命中头部时扣除的生命值")] public int headDamage = 100;
+
     [Header("瞄准视野")]
     [Tooltip("驱动主相机的Cinemachine虚拟相机")] public CinemachineCamera viewCamera;
     [Tooltip("默认视野大小")] public float normalFieldOfView = 60f;
@@ -304,6 +308,9 @@ public class Weapon_AutomaticGun : MonoBehaviour
 
         //从对象池取出子弹并按照飞行方向施加力
         GameObject bullet = bulletPool.Get(spawnPos, Quaternion.LookRotation(bulletDirection));
+        BulletPoolScript bulletScript = bullet.GetComponent<BulletPoolScript>();
+        if (bulletScript != null) bulletScript.SetMaxTravelDistance(range);//把武器射程交给本次发射的子弹，超出射程后不再命中
+        if (bulletScript != null) bulletScript.SetShooter(this);//记录发射本次弹丸的枪械，靶子命中时从该枪械读取伤害属性
         Rigidbody bulletRigidbody = bullet.GetComponent<Rigidbody>();
         bulletRigidbody.useGravity = false;//将子弹设为不受重力
         bulletRigidbody.linearDamping = 0f;//将子弹所受空气阻力设为零，避免干扰计算出的弹道
