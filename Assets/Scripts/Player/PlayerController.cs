@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 
 /// <summary>
@@ -161,6 +161,8 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (PauseMenuController.GameplayInputBlocked) return;//暂停时冻结玩家输入，恢复游戏的点击不穿透到玩法
+
         //获取相机视角的正方向和右向
         Vector3 forward = Camera.main.transform.forward;
         Vector3 right = Camera.main.transform.right;

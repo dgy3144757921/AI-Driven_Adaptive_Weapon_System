@@ -1,4 +1,4 @@
-﻿using Unity.Cinemachine;
+using Unity.Cinemachine;
 using UnityEngine;
 /// <summary>
 /// 相机控制器 
@@ -63,6 +63,7 @@ public class CameraController : MonoBehaviour
     void Update()
     {
         if (panTilt == null) return;
+        if (PauseMenuController.GameplayInputBlocked) return;//暂停时镜头不再跟随鼠标和响应光标点击
 
         //获取鼠标输入
         float mouseX = Input.GetAxis("Mouse X");

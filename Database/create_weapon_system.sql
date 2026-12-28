@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS `weapon_config` (
   `aimingSpreadFactor`      DECIMAL(10,3)     NOT NULL                COMMENT 'Unity aimingSpreadFactor：瞄准时的射击误差参数，数值越大弹道越分散',
   `bulletForce`             DECIMAL(10,2)     NOT NULL                COMMENT 'Unity bulletForce：子弹初速度（Unity单位/秒）；脚本中直接乘到子弹线速度上',
   `bulletMag`               SMALLINT UNSIGNED NOT NULL                COMMENT 'Unity bulletMag：弹匣容量（发）',
+  `bodyDamage`              INT UNSIGNED      NOT NULL DEFAULT 50     COMMENT 'Unity bodyDamage：命中身体时扣除的生命值',
+  `headDamage`              INT UNSIGNED      NOT NULL DEFAULT 100    COMMENT 'Unity headDamage：命中头部时扣除的生命值',
   `normalFieldOfView`       DECIMAL(8,2)      NOT NULL                COMMENT 'Unity normalFieldOfView：腰射默认视野大小',
   `aimingFieldOfView`       DECIMAL(8,2)      NOT NULL                COMMENT 'Unity aimingFieldOfView：瞄准时的视野大小，越小放大倍率越高',
   `fieldOfViewSmoothTime`   DECIMAL(8,4)      NOT NULL                COMMENT 'Unity fieldOfViewSmoothTime：腰射与瞄准切换时视野过渡的平滑时间（秒）',
@@ -117,16 +119,16 @@ CREATE TABLE IF NOT EXISTS `player_match_stats` (
 INSERT INTO `weapon_config` (
   `weapon_name`,
   `IS_AUTORIFLE`, `range`, `originRate`, `semiRate`,
-  `aimingSpreadFactor`, `bulletForce`, `bulletMag`,
+  `aimingSpreadFactor`, `bulletForce`, `bulletMag`, `bodyDamage`, `headDamage`,
   `normalFieldOfView`, `aimingFieldOfView`, `fieldOfViewSmoothTime`, `spreadMultiplier`,
   `lowRecoilShotCount`, `lowRecoilPerShot`, `maxRecoilPerShot`, `recoilIncreasePerShot`,
   `horizontalRandomMaxAngle`, `aimingRecoilMultiplier`, `recoverySpeed`
 ) VALUES
-  ('AK47', 1, 300.00, 0.1200, 0.2000, 4.000, 150.00, 30, 60.00, 40.00, 0.1000, 1.100,
+  ('AK47', 1, 300.00, 0.1200, 0.2000, 4.000, 150.00, 30, 50, 100, 60.00, 40.00, 0.1000, 1.100,
    3, 0.700, 1.500, 0.200, 0.400, 1.000, 8.00),
-  ('AR_W', 1, 400.00, 0.1500, 0.2500, 2.000, 200.00, 25, 60.00, 30.00, 0.1000, 1.100,
+  ('AR_W', 1, 400.00, 0.1500, 0.2500, 2.000, 200.00, 25, 50, 100, 60.00, 30.00, 0.1000, 1.100,
    4, 0.600, 1.000, 0.150, 0.200, 1.000, 8.00),
-  ('AR_X', 1, 300.00, 0.1200, 0.2000, 2.000, 200.00, 25, 60.00, 40.00, 0.1000, 1.000,
+  ('AR_X', 1, 300.00, 0.1200, 0.2000, 2.000, 200.00, 25, 50, 100, 60.00, 40.00, 0.1000, 1.000,
    3, 0.600, 1.200, 0.150, 0.300, 1.000, 8.00)
 AS incoming
 ON DUPLICATE KEY UPDATE
@@ -137,6 +139,8 @@ ON DUPLICATE KEY UPDATE
   `aimingSpreadFactor` = incoming.`aimingSpreadFactor`,
   `bulletForce` = incoming.`bulletForce`,
   `bulletMag` = incoming.`bulletMag`,
+  `bodyDamage` = incoming.`bodyDamage`,
+  `headDamage` = incoming.`headDamage`,
   `normalFieldOfView` = incoming.`normalFieldOfView`,
   `aimingFieldOfView` = incoming.`aimingFieldOfView`,
   `fieldOfViewSmoothTime` = incoming.`fieldOfViewSmoothTime`,

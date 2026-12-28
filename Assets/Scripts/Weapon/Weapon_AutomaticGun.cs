@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections;
@@ -211,6 +211,8 @@ public class Weapon_AutomaticGun : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (PauseMenuController.GameplayInputBlocked) return;//暂停时冻结武器输入，恢复游戏的点击不穿透成开火
+
         //射击模式判断
         if (IS_AUTORIFLE)
         {
@@ -286,6 +288,8 @@ public class Weapon_AutomaticGun : MonoBehaviour
     /// </summary>
     public void OnFire()
     {
+        if (PauseMenuController.GameplayInputBlocked) return;//暂停期间即使收到动画事件也不允许实际发射
+
         //播放音效
         audioSource.clip = HAS_SILENCER ? silencerShootSound : shootSound;
         audioSource.Play();
