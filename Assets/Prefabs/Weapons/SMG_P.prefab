@@ -4911,7 +4911,7 @@ GameObject:
   - component: {fileID: 6101054663001641786}
   - component: {fileID: 3157882767063626412}
   - component: {fileID: 3739418708130348293}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Line_B
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4986,7 +4986,7 @@ GameObject:
   - component: {fileID: 8717264485858593228}
   - component: {fileID: 2703379706518455762}
   - component: {fileID: 3154816169484902539}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Line_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5059,7 +5059,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2081380911517592933}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: DefualtCrosshair
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5130,7 +5130,7 @@ GameObject:
   - component: {fileID: 2107037887108048814}
   - component: {fileID: 5011885404051178090}
   - component: {fileID: 8880213529672721401}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Line_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5269,7 +5269,7 @@ GameObject:
   - component: {fileID: 7198867661108312172}
   - component: {fileID: 8372609543203717992}
   - component: {fileID: 6778903537929042028}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: PlayerUICanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5668,7 +5668,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8017420214187603741}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Holder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6229,7 +6229,7 @@ GameObject:
   - component: {fileID: 4292358648139150789}
   - component: {fileID: 1973514046886162687}
   - component: {fileID: 9000732910579257953}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: ShootModelText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6766,7 +6766,7 @@ GameObject:
   - component: {fileID: 29085291222985089}
   - component: {fileID: 8435634350037028002}
   - component: {fileID: 7165380271844405866}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Line_C
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11756,7 +11756,7 @@ GameObject:
   - component: {fileID: 6006017285799442384}
   - component: {fileID: 2142596457126878611}
   - component: {fileID: 3030462318432485130}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Line_B
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11829,7 +11829,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5395330260866039733}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Holder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12025,7 +12025,7 @@ GameObject:
   - component: {fileID: 2702932630407691216}
   - component: {fileID: 1014807628118452291}
   - component: {fileID: 981473550584894246}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: AmmoText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12374,7 +12374,7 @@ GameObject:
   - component: {fileID: 2616264827817125092}
   - component: {fileID: 8176338907193483255}
   - component: {fileID: 3229863690133684947}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Line_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12546,7 +12546,7 @@ GameObject:
   - component: {fileID: 6877300931341519525}
   - component: {fileID: 1436025975892460563}
   - component: {fileID: 1318744885353867698}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Line_T
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12681,7 +12681,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5495087098571614647}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: NoHolder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12989,7 +12989,7 @@ GameObject:
   - component: {fileID: 4468479002492293592}
   - component: {fileID: 2882381356618018449}
   - component: {fileID: 2524226976535681062}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Line_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13250,7 +13250,7 @@ GameObject:
   - component: {fileID: 7674092555912291705}
   - component: {fileID: 1719196719842374122}
   - component: {fileID: 5550673050041230222}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Line_T
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14310,7 +14310,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2022398402058612247}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: TenzCrosshair
   m_TagString: Untagged
   m_Icon: {fileID: 0}
