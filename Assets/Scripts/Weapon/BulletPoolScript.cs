@@ -24,6 +24,7 @@ public class BulletPoolScript : MonoBehaviour {
 	public ObjectPool objectPool;
 
 	private Weapon_AutomaticGun shooter;
+	private PracticeStats shotStats; // 子弹发射时所属的统计对象；命中后清空，避免重复或跨局计数。
 	private Rigidbody bulletRigidbody;
 	private TrailRenderer bulletTrail;
 	private ParticleSystem[] bulletParticles;
@@ -51,6 +52,7 @@ public class BulletPoolScript : MonoBehaviour {
 	{
 		isReleased = false;
 		shooter = null;
+		shotStats = null;
 		maxTravelDistance = Mathf.Infinity;
 		ResetState ();
 
@@ -86,17 +88,35 @@ public class BulletPoolScript : MonoBehaviour {
 		ResetState ();
 	}
 
-	//Called by the weapon right after taking this bullet from the pool; range is measured from the launch point
-	public void SetMaxTravelDistance (float maxDistance)
+    /// <summary>
+    /// 设置射程限制：武器从对象池取出本子弹对象后调用
+    /// </summary>
+    public void SetMaxTravelDistance (float maxDistance)
 	{
 		maxTravelDistance = Mathf.Max (0f, maxDistance);
 	}
 
-	//Called by the weapon right after taking this bullet from the pool
+    /// <summary>
+	/// 设置关联的武器和统计对象：武器从对象池取出本子弹对象后调用
+	/// </summary>
 	public void SetShooter (Weapon_AutomaticGun weapon)
 	{
 		shooter = weapon;
+		shotStats = PracticeStats.Current;
 	}
+
+	/// <summary>
+	/// 记录命中信息：子弹命中靶子时调用
+	/// </summary>
+	/// <param name="impactPoint"></param>
+	/// <param name="head"></param>
+	private void RecordHit(Vector3 impactPoint, bool? head)
+	{
+		if (shotStats == null || shotStats != PracticeStats.Current) return;
+		var stats = shotStats;//使用局部变量保留统计对象引用
+		shotStats = null;//清空统计对象引用，保证只在第一次碰撞时记录命中信息
+		stats.RecordHit(Vector3.Distance(launchPosition, impactPoint), head);//调用PracticeStats.RecordHit记录命中距离和是否头部命中
+    }
 
 	private bool IsWithinRange (Vector3 worldPoint)
 	{
@@ -254,27 +274,32 @@ public class BulletPoolScript : MonoBehaviour {
 		{
 			//受击碰撞体挂在靶子模型下，TargetHealth在父节点上
 			TargetHealth targetHealth = collision.gameObject.GetComponentInParent<TargetHealth>();
-			if (targetHealth != null && shooter != null)
+			if (targetHealth != null && !targetHealth.IsDead && !targetHealth.isHit && shooter != null)
 			{
 				//弹丸只上报命中和发射枪械；靶子按Tag确定部位并读取枪械的伤害属性计算本次伤害
 				targetHealth.OnHit(shooter, hitHead ? HitZone.Head : HitZone.Body);
+				RecordHit(impactPoint, hitHead);//记录命中信息
 			}
 			//Return bullet object to pool
 			ReleaseBullet ();
 		}
 
-		//未挂载TargetHealth的旧靶子仍使用原来的Target标签逻辑
-		else if (collision.transform.tag == "Target") 
-		{
-			TargetHealth targetHealth = collision.gameObject.GetComponent<TargetHealth>();
-			if (targetHealth == null)
-			{
-				TargetScript targetScript = collision.gameObject.GetComponent<TargetScript>();
-				if (targetScript != null) targetScript.isHit = true;
-			}
-			//Return bullet object to pool
-			ReleaseBullet ();
-		}
+		////未挂载TargetHealth的旧靶子仍使用原来的Target标签逻辑
+		//else if (collision.transform.tag == "Target") 
+		//{
+		//	TargetHealth targetHealth = collision.gameObject.GetComponent<TargetHealth>();
+		//	if (targetHealth == null)
+		//	{
+		//		TargetScript targetScript = collision.gameObject.GetComponent<TargetScript>();
+		//		if (targetScript != null && !targetScript.isHit)
+		//		{
+		//			targetScript.isHit = true;
+		//			RecordHit(impactPoint, null);
+		//		}
+		//	}
+		//	//Return bullet object to pool
+		//	ReleaseBullet ();
+		//}
 			
 		//If bullet collides with "ExplosiveBarrel" tag
 		if (collision.transform.tag == "ExplosiveBarrel") 

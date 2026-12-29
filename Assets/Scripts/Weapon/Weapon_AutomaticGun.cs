@@ -109,6 +109,8 @@ public class Weapon_AutomaticGun : MonoBehaviour
     [Tooltip("状态枚举")]public WeaponState state;
     [Tooltip("是否处于瞄准状态（右键切换）")] public bool isAiming;
     [Tooltip("射击模式")]public ShootMode shootMode;
+    private CharacterController playerMovement; // 读取玩家实际位移产生的速度，不依赖移动按键或动画状态
+    private bool nextShotStartsBurst = true; // 下一发是否计为新一轮连射的首发
     private string shootModeName;//射击模式对应中文名称
     public bool onReloadFinished = false;//判断换弹动画是否播放完毕的标记位
     
@@ -140,6 +142,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
+        playerMovement = FindFirstObjectByType<PlayerController>().GetComponent<CharacterController>();
 
         //未在Inspector绑定时自动获取同一物体上的准星控制器
         if (crosshair == null) crosshair = GetComponent<CrosshairController>();
@@ -250,7 +253,11 @@ public class Weapon_AutomaticGun : MonoBehaviour
         }
         else if (currentBullet > 0 && (ShootInput || FireRequested))//射击
         {
-            if (Input.GetMouseButtonDown(0)) FireRequested = true;//缓存这次点击，冷却中松开也不会丢失
+            if (Input.GetMouseButtonDown(0))
+            {
+                FireRequested = true;//缓存这次点击，冷却中松开也不会丢失
+                nextShotStartsBurst = true;//记录本次射击为本轮射击的首发子弹
+            }
             if (isAiming)//开镜射击
             {
                 state = WeaponState.AimFire;
@@ -303,7 +310,8 @@ public class Weapon_AutomaticGun : MonoBehaviour
         if (recoil != null) recoil.OnShotFired();
 
         //射线检测
-        Shoot(out RaycastHit hit, out Vector3 shootDirection);
+        bool aiming = state == WeaponState.AimFire;//开火时是否为瞄准开火状态
+        Shoot(aiming, out RaycastHit hit, out Vector3 shootDirection);
 
         //子弹从枪口出发，瞄准准星射线上的命中点，避免枪口偏移导致弹着点固定偏离准星
         Vector3 spawnPos = shootPoint.position;//子弹生成点
@@ -319,6 +327,13 @@ public class Weapon_AutomaticGun : MonoBehaviour
         bulletRigidbody.useGravity = false;//将子弹设为不受重力
         bulletRigidbody.linearDamping = 0f;//将子弹所受空气阻力设为零，避免干扰计算出的弹道
         bulletRigidbody.linearVelocity = bulletDirection * bulletForce;
+
+        //开火统计 
+        Vector3 velocity = playerMovement != null ? playerMovement.velocity : Vector3.zero;//开火时玩家的移动速度
+        bool moving = velocity.sqrMagnitude > 0.0001f; // 三轴速度均参与判断；速度小于0.01 m/s 视为静止，忽略微小抖动
+        PracticeStats.Current?.RecordShot(aiming, moving, fireRate, nextShotStartsBurst);//更新开火统计
+        nextShotStartsBurst = false;//清空首发射击标记
+
         //从对象池取出子弹壳
         GameObject casing = casingPool.Get(casingBulletSpawnPoint.position);
 
@@ -338,13 +353,13 @@ public class Weapon_AutomaticGun : MonoBehaviour
     /// </summary>
     /// <param name="hit">hit保存命中对象信息，hit.collider为null表示未命中</param>
     /// <param name="shootDirection">射线发射方向</param>
-    public void Shoot(out RaycastHit hit , out Vector3 shootDirection)
+    private void Shoot(bool aiming, out RaycastHit hit, out Vector3 shootDirection)
     {
         hit = default;
         Camera aimCamera = Camera.main;
 
-        //在准星空隙范围内随机取一个屏幕点，让子弹落点始终落在准星范围内
-        float spreadPixels = crosshair.GetCurrentSpreadPixels(state == WeaponState.AimFire, aimingSpreadFactor);
+        //腰射时在准星空隙范围内随机取一个屏幕点，让子弹落点始终落在准星范围内；瞄准时按武器属性固定偏移
+        float spreadPixels = crosshair.GetCurrentSpreadPixels(aiming, aimingSpreadFactor);
         float angle = UnityEngine.Random.value * Mathf.PI * 2f;//Random.value取[0, 1)的随机数，乘2π，得到[0, 2π)的随机角度，也就是随机选一个方向
         float radius = Mathf.Sqrt(UnityEngine.Random.value) * spreadPixels;//UnityEngine.Random.value 取[0, 1) 的随机数，乘上spreadPixels决定离准星中心多远，开平方Sqrt是为了让随机点在圆内按面积均匀分布（半径越小的地方概率按面积比例缩小，落点不会全挤在中心）
         Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
@@ -388,6 +403,7 @@ public class Weapon_AutomaticGun : MonoBehaviour
     {
         if (extraBullet <= 0 || currentBullet >= bulletMag) return;
 
+        nextShotStartsBurst = true;//设置首发射击标记为真
         int needBullet = bulletMag - currentBullet;
         if (extraBullet >= needBullet)
         {

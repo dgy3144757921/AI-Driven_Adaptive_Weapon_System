@@ -13,10 +13,9 @@ public static class WeaponConfigDatabaseSync
 {
     private const string MenuPath = "Tools/Weapon System/Sync Weapon Config to MySQL";
     private const string WeaponPrefabFolder = "Assets/Prefabs/Weapons";
-    private const string ConnectionStringEnvironmentVariable = "WEAPON_DB_CONNECTION";
 
     // 本机开发环境默认连接；可通过环境变量 WEAPON_DB_CONNECTION 覆盖，发布版本不要把数据库密码打进客户端。
-    private const string DefaultConnectionString =
+    internal const string DefaultConnectionString =
         "Server=127.0.0.1;Port=3306;Database=weapon_system;" +
         "User ID=weapon_app;Password=Weapon_App_2026_ChangeMe;" +
         "SslMode=None;ConnectionTimeout=5;DefaultCommandTimeout=5;";
@@ -114,13 +113,7 @@ ON DUPLICATE KEY UPDATE
             throw new InvalidOperationException("在 " + WeaponPrefabFolder + " 下没有找到带 Weapon_AutomaticGun 的 Prefab。");
         }
 
-        string connectionString = Environment.GetEnvironmentVariable(ConnectionStringEnvironmentVariable);
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            connectionString = DefaultConnectionString;
-        }
-
-        using (MySqlConnection connection = new MySqlConnection(connectionString))
+        using (MySqlConnection connection = new MySqlConnection(WeaponDatabaseSettings.ConnectionString))
         {
             connection.Open();
             using (MySqlTransaction transaction = connection.BeginTransaction())

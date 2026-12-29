@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 public enum RoundKind
 {
     ShootingPractice,
-    WeaponTest
+    ActualCombat
 }
 
 /// <summary>
@@ -16,16 +16,18 @@ public enum RoundKind
 /// </summary>
 public enum RoundEndReason
 {
-    /// <summary>玩家在 ShootingRange 点击“结束练习”，正常完成练习回合并进入武器测试。</summary>
+    /// <summary>玩家在 ShootingRange 点击“结束练习”，正常完成练习回合并进入正式战斗</summary>
     CompletedPractice,
 
-    /// <summary>玩家点击“重新游戏”，当前回合作废，当前场景会重新载入并开始新的回合。</summary>
+    /// <summary>玩家点击“重新游戏”，当前回合作废，当前场景会重新载入并开始新的回合</summary>
     Restarted,
+    /// <summary> 玩家点击“重新练习”，回到靶场开始新回合 </summary>
+    RestartPractice,
 
-    /// <summary>玩家点击暂停菜单里的“退出游戏”。</summary>
+    /// <summary>玩家点击暂停菜单里的“退出游戏”</summary>
     ExitedApplication,
 
-    /// <summary>没有走菜单退出，而是外部关闭程序、停止 Play 模式时由 OnApplicationQuit 结束。</summary>
+    /// <summary>没有走菜单退出，而是外部关闭程序、停止 Play 模式时由 OnApplicationQuit 结束</summary>
     ApplicationQuit,
 }
 
@@ -65,7 +67,7 @@ public static class RoundManager
     public const string PracticeSceneName = "ShootingRange";
 
     /// <summary>新武器测试场景的名称</summary>
-    public const string WeaponTestSceneName = "NewWeaponTest";
+    public const string ActualCombatSceneName = "NewWeaponTest";
 
     // 下一个回合的序号
     private static int nextRoundNumber;
@@ -109,7 +111,7 @@ public static class RoundManager
     public static RoundKind KindForScene(string sceneName)
     {
         if (sceneName == PracticeSceneName) return RoundKind.ShootingPractice;
-        else return RoundKind.WeaponTest;
+        else return RoundKind.ActualCombat;
     }
 
     /// <summary>
