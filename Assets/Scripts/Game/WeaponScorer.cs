@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,81 +6,125 @@ internal static class WeaponScorer
 {
     private const int FullShotSample = 20; // 开火行为维度达到完整权重所需的发数
     private const int FullHitSample = 10; // 命中分布维度达到完整权重所需的有效命中数
-    private const int FullBurstSample = 5; // 点连偏好达到完整权重所需的有效射击轮数
+    private const int FullBurstSample = 5; // 点射／连射倾向维度达到完整权重所需的有效射击轮数
 
-    /// <summary>按练习行为计算候选武器的匹配分（0～100）；缺样本的维度不参与，小样本结果向中性分收缩。</summary>
+
+    /// <summary>
+    /// 计算武器的匹配分值（0～100）；缺样本的维度不参与，小样本结果向中性分收缩
+    /// </summary>
+    /// <param name="stats">刚结束的练习里玩家的行为数据</param>
+    /// <param name="gun">当前待打分的武器</param>
+    /// <param name="candidates">参与比较的全部候选武器</param>
+    /// <returns></returns>
     internal static float Score(PracticeStats stats, WeaponCandidate gun, List<WeaponCandidate> candidates)
     {
-        float evidence = 0f; // 累计各维度相对中性值的加权偏移；适合当前玩家为正，不适合为负。
-        float available = 0f; // 只累加有样本的维度权重，例如没有任何命中时，不计距离和头身两项。
-        // 未开火时无法区分玩家倾向，所有候选都返回中性分 50，而不是最低分 0。
+        float evidence = 0f; // 累计的加权偏移量
+        float available = 0f; // 已参与评分的维度权重之和
+
+        // 未开火时无法区分玩家倾向，所有候选武器得分都返回中性分 50
         if (stats == null || stats.ShotsFired == 0) return 50f;
 
-        // Relative 比较的是这把枪在本批候选中的位置；扩散和后坐力越小越好，因此用 1 减去相对值，回正速度则直接取相对值。
-        float hip = 1f - Relative(gun, candidates, w => w.HipSpread);
-        float aim = 1f - Relative(gun, candidates, w => w.AimSpread);
-        float stability = 1f - Relative(gun, candidates, w => w.Recoil);
-        float recovery = Relative(gun, candidates, w => w.Recovery);
+        float hip = 1f - Relative(gun, candidates, (WeaponCandidate w) => w.HipSpread);//腰射准星扩散属性分
+        float aim = 1f - Relative(gun, candidates, (WeaponCandidate w) => w.AimSpread);//瞄准射击精度属性分
+        float stability = 1f - Relative(gun, candidates, (WeaponCandidate w) => w.Recoil);//后坐力稳定性属性分
+        float recovery = Relative(gun, candidates, (WeaponCandidate w) => w.Recovery);//后坐力恢复属性分
+        float adsStability = 1f - Relative(gun, candidates, (WeaponCandidate w) => w.Recoil * w.AimingRecoilMultiplier);//开镜后坐力倍率属性分
+
         if (stats.ShotsHit > 0)
         {
-            // 距离偏好（25%）：用近、中、远各档的命中占比加权，不用总发数作分母，因为未命中的子弹没有命中距离。
-            float range = Relative(gun, candidates, w => w.Range);
-            // 短射程偏近（1-range），长射程偏远（range）；中距离分在候选射程区间的中点最高，在两端为 0。这是相对匹配，不是实际伤害衰减。
-            float middle = 1f - Mathf.Abs(2f * range - 1f);
-            float fit = (stats.NearHitCount * (1f - range) + stats.MediumHitCount * middle + stats.FarHitCount * range) / stats.ShotsHit;
-            Add(ref evidence, ref available, fit, 25f, stats.ShotsHit, FullHitSample);
+            // 射击距离 权重（25%）：射程、瞄准视野和子弹初速度共同决定距离适配能力，再用近、中、远各档的命中占比加权
+
+            float range = Relative(gun, candidates, (WeaponCandidate w) => w.Range);//射程属性分
+            float zoom = 1f - Relative(gun, candidates, (WeaponCandidate w) => w.AimingFieldOfView);//瞄具倍率属性分
+            float velocity = Relative(gun, candidates, (WeaponCandidate w) => w.BulletForce);//子弹初速度属性分
+            float reach = (range + zoom + velocity) / 3f;// 射程、瞄具倍率和子弹初速度三项等权平均，值越高越偏中远距
+
+            //近距离适合度 = 1 - reach ；中距离适合度 = 1 - | 2 × reach - 1 | ；远距离适合度 = reach
+            //按玩家各距离命中数混合三种单项分得到最终适合度：
+            //fit = (近距离命中数 × 近距离适合度 + 中距离命中数 × 中距离适合度 + 远距离命中数 × 远距离适合度) / 总命中数
+
+            float middle = 1f - Mathf.Abs(2f * reach - 1f);//中距离适合度
+            float fit = (stats.NearHitCount * (1f - reach) + stats.MediumHitCount * middle + stats.FarHitCount * reach) / stats.ShotsHit;//距离维度适合度
+            Add(ref evidence, ref available, fit, 25f, stats.ShotsHit, FullHitSample);//累加射击距离维度的得分到最终武器评分
         }
         if (stats.BurstCount > 0)
         {
-            // 点射／连射（25%）：统计整局所有射击轮。平均每轮 1 发只看点射分，5 发及以上只看连射分，3 发时两者各占一半。
-            float sustained = Mathf.InverseLerp(1f, 5f, stats.AvgBurstShots);
-            float cadence = 1f - Relative(gun, candidates, w => w.Interval); // 配置值是两发间隔，越短表示射速越快。
-            float magazine = Relative(gun, candidates, w => w.Magazine);
-            // 这里的 Auto 描述候选武器，而不是玩家的射击模式：能自动开火占连射分的一半，射速和弹匣各占四分之一。
+            // 点射／连射倾向 权重（25%）：统计整局所有射击轮，平均每轮射击发射 1 发子弹时只看点射分，5 发及以上只看连射分
+
+            float sustained = Mathf.InverseLerp(1f, 5f, stats.AvgBurstShots);//计算点射／连射占比
+
+            float cadence = 1f - Relative(gun, candidates, (WeaponCandidate w) => w.Interval); //射速属性分
+            float magazine = Relative(gun, candidates, (WeaponCandidate w) => w.Magazine);//弹匣容量属性分
+
+            //连射适合度 = （自动射击能力 + 射速属性分 + 弹匣容量属性分）/4，自动射击能力固定为2分
             float continuousFit = gun.Auto ? (2f + cadence + magazine) / 4f : 0f;
-            // 点射分等权考虑低后坐、快速回正和枪型偏好；最后一项给半自动 1、自动 0.5，自动武器也能靠操控性获得较高点射分。
+            //点射适合度 = （后坐力稳定性属性分 + 后坐力恢复属性分 + 默认射击模式得分）/3，默认射击模式得分：全自动0.5分，半自动1分
             float tapFit = (stability + recovery + (gun.Auto ? 0.5f : 1f)) / 3f;
-            Add(ref evidence, ref available, Mathf.Lerp(tapFit, continuousFit, sustained), 25f, stats.BurstCount, FullBurstSample);
+
+            //按玩家点射／连射占比混合两种单项分：点射适合度 + 点射/连射占比 *（连射适合度-点射适合度）
+            Add(ref evidence, ref available, Mathf.Lerp(tapFit, continuousFit, sustained), 25f, stats.BurstCount, FullBurstSample);//累加点射/连射倾向维度的得分到最终武器评分
         }
-        // 腰射／开镜（15%）：按开镜开火时长占比混合两种精度；例如 80% 开镜就是 20% 腰射精度 + 80% 开镜精度，不按发数混合。
+        // 腰射／开镜倾向 权重（10%）：
+        // 开镜端同时考虑瞄准扩散和开镜后坐稳定性，两项各占一半；腰射端由腰射扩散属性分决定
+        float adsFit = (aim + adsStability) / 2f;//开镜射击适合度
         if (stats.AdsTimeRatio.HasValue)
-            Add(ref evidence, ref available, Mathf.Lerp(hip, aim, stats.AdsTimeRatio.Value), 15f, stats.ShotsFired, FullShotSample);
-        // 移动开火（15%）：站定端用开镜精度代表精确射击能力，移动端用腰射精度和稳定性的均值；这是评分假设，不代表站定时一定开镜。
+            //适合度：按开镜开火时长占比混合腰射扩散属性分和开镜射击适合度
+            Add(ref evidence, ref available, Mathf.Lerp(hip, adsFit, stats.AdsTimeRatio.Value), 10f, stats.ShotsFired, FullShotSample);
+        // 移动开火权重（10%）：
         if (stats.MovingFireRatio.HasValue)
-            Add(ref evidence, ref available, Mathf.Lerp(aim, (hip + stability) / 2f, stats.MovingFireRatio.Value), 15f, stats.ShotsFired, FullShotSample);
-        // 头身收益（15%）：按可分区命中的头身比例混合两项相对伤害。爆头率为 0 时使用身伤分；没有可分区命中时跳过整项。
+            //适合度：站定端用开镜精度代表精确射击能力，移动端用腰射精度和稳定性的均值，用跑打占比混合两种单项分
+            Add(ref evidence, ref available, Mathf.Lerp(aim, (hip + stability) / 2f, stats.MovingFireRatio.Value), 10f, stats.ShotsFired, FullShotSample);
+        // 头身收益权重（15%）：
         if (stats.HeadshotRatio.HasValue)
         {
-            float body = Relative(gun, candidates, w => w.BodyDamage);
-            float head = Relative(gun, candidates, w => w.HeadDamage);
+            float body = Relative(gun, candidates, (WeaponCandidate w) => w.BodyDamage);//头部命中伤害属性分
+            float head = Relative(gun, candidates, (WeaponCandidate w) => w.HeadDamage);//身体命中伤害属性分
+
+            //适合度：按爆头率混合头部命中和身体命中伤害属性分
             Add(ref evidence, ref available, Mathf.Lerp(body, head, stats.HeadshotRatio.Value), 15f, stats.ZonedHits, FullHitSample);
         }
-        // 操控辅助（5%）：命中率为 0 时完全看低后坐和快速回正；命中率达到 100% 时所有枪在此项均得 0.5，不反向奖励难操控的枪。
+        // 操控辅助权重（15%）：
+        //适合度：命中率为 0 时适合度完全参考后坐力稳定性和后坐力恢复属性分；命中率达到 100% 时所有枪在此项均得 0.5，不反向奖励难操控的枪
+        //根据命中率混合两种单项分
         float assistance = Mathf.Lerp((stability + recovery) / 2f, 0.5f, stats.HitRate);
-        Add(ref evidence, ref available, assistance, 5f, stats.ShotsFired, FullShotSample);
-        // 从中性分 50 出发，用有效维度的权重和而非固定的 100 作分母，避免把缺失维度当成低分。
+        Add(ref evidence, ref available, assistance, 15f, stats.ShotsFired, FullShotSample);
+
+        // 从中性分 50 开始计分
         return Mathf.Clamp(50f + 100f * evidence / available, 0f, 100f);
     }
 
-    /// <summary>把参数映射到候选集的最小值和最大值之间，所有候选取值相同则返回中性值。</summary>
+    /// <summary>
+    /// 武器属性归一化（把参数映射到所有候选武器的该项属性的最小值和最大值之间），所有候选取值相同则返回中性值
+    /// </summary>
+    /// <param name="gun">当前待归一化的候选武器</param>
+    /// <param name="candidates">参与比较的全部候选武器</param>
+    /// <param name="field">待归一化的属性（传入武器类型返回武器属性的委托）</param>
+    /// <returns></returns>
     private static float Relative(WeaponCandidate gun, List<WeaponCandidate> candidates, Func<WeaponCandidate, float> field)
     {
         float value = field(gun);
         float min = value, max = value;
-        foreach (WeaponCandidate candidate in candidates)
+        foreach (WeaponCandidate candidate in candidates)//遍历所有武器，求出该项属性的最大值和最小值
         {
             float v = field(candidate);
             min = Mathf.Min(min, v);
             max = Mathf.Max(max, v);
         }
-        return max > min ? Mathf.InverseLerp(min, max, value) : 0.5f;
+        return max > min ? Mathf.InverseLerp(min, max, value) : 0.5f;//反向插值求出属性在所有候选武器的该项属性中的相对位置
     }
 
-    /// <summary>累计当前维度相对中性值的偏移，按样本数降低证据不足的维度对最终分数的影响。</summary>
+    /// <summary>
+    /// 把一个评分维度的结果累加到最终武器评分，按样本数降低证据不足的维度对最终分数的影响
+    /// </summary>
+    /// <param name="evidence">累计的加权偏移量</param>
+    /// <param name="available">已参与评分的维度权重之和</param>
+    /// <param name="fit">当前维度对这把枪的单项适合度</param>
+    /// <param name="weight">该项维度权重</param>
+    /// <param name="samples">该项项实际拥有的样本数</param>
+    /// <param name="fullSample">足以按完整影响力计分的样本数</param>
     private static void Add(ref float evidence, ref float available, float fit, float weight, int samples, int fullSample)
     {
-        // 例如开火 5 发、满权重需 20 发，则只保留该项偏离 0.5 的四分之一；分母仍加完整权重，因此样本少时分数靠近 50，而不是放大少数几发的影响。
-        evidence += weight * Mathf.Clamp01((float)samples / fullSample) * (fit - 0.5f);
-        available += weight;
+        evidence += weight * Mathf.Clamp01((float)samples / fullSample) * (fit - 0.5f); //按可靠度累加相对于适合度中性值的偏移
+        available += weight;//将本项权重累加到已参与评分的维度权重之和
     }
 }

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -72,47 +72,12 @@ public sealed class PauseMenuController : MonoBehaviour
 
         BindButtonHandlers(kind);//按钮绑定回调事件
         UpdateRoundInfo();//更新回合信息
-        var stats = PracticeStats.TakeCompleted();
-        if (gameObject.scene.name == RoundManager.ActualCombatSceneName && stats != null)
+        var stats = PracticeStats.TakeCompleted();//取得练习信息
+        if (gameObject.scene.name == RoundManager.ActualCombatSceneName && stats != null)//进入正式战斗时按练习信息推荐武器
             RecommendWeapon(stats);
         RestoreTimeAndAudio();//恢复全局时间流速和音频状态
         ApplyCursorLocked(true);//隐藏光标
         menuRoot.SetActive(false);//隐藏菜单列表
-    }
-
-    /// <summary>当前正式回合匹配到的武器名称；未匹配时为空，不会自动装备。</summary>
-    public string RecommendedWeapon { get; private set; }
-
-    /// <summary>读取数据库候选并保留最高分；同分沿用查询返回的名称顺序。</summary>
-    private async void RecommendWeapon(PracticeStats stats)
-    {
-        if (stats.ShotsFired == 0)
-        {
-            roundInfoText.text += "\n未推荐：本轮练习未开火";
-            return;
-        }
-        try
-        {
-            var candidates = await WeaponCandidate.LoadAsync();
-            if (!this) return; // 等待数据库时可能已经离开这个场景。
-            float bestScore = -1f;
-            foreach (var gun in candidates)
-            {
-                float score = WeaponScorer.Score(stats, gun, candidates);
-                if (score <= bestScore) continue;
-                bestScore = score;
-                RecommendedWeapon = gun.Name;
-            }
-            string result = RecommendedWeapon == null ? "未推荐：武器配置表为空" : $"推荐：{RecommendedWeapon}（匹配分 {bestScore:F1}）";
-            roundInfoText.text += "\n" + result;
-            Debug.Log("[武器推荐] " + result);
-        }
-        catch (System.Exception e)
-        {
-            if (!this) return;
-            roundInfoText.text += "\n未推荐：无法读取武器配置";
-            Debug.LogWarning($"[武器推荐] 读取或解析配置失败（{e.GetType().Name}），请检查数据库连接与表结构。");
-        }
     }
 
     private void Update()
@@ -190,6 +155,46 @@ public sealed class PauseMenuController : MonoBehaviour
         menuRoot.SetActive(false);//隐藏菜单
         Debug.Log($"[PauseMenu] 继续游戏：第 {RoundManager.CurrentRoundNumber} 回合（{RoundManager.CurrentSceneName}），timeScale={Time.timeScale}");
     }
+
+    #region 武器推荐
+    /// <summary>当前正式回合匹配到的武器名称；未匹配时为空，匹配成功后据此自动装备</summary>
+    public string RecommendedWeapon { get; private set; }
+
+    /// <summary>异步读取数据库候选并保留最高分，同分沿用查询返回的名称顺序，选出后自动装备</summary>
+    private async void RecommendWeapon(PracticeStats stats)
+    {
+        if (stats.ShotsFired == 0)
+        {
+            roundInfoText.text += "\n未推荐：本轮练习未开火";
+            return;
+        }
+        try
+        {
+            var candidates = await WeaponCandidate.LoadAsync();
+            if (!this) return; // 若等待数据库期间已经离开当前场景，取消操作
+            float bestScore = -1f;
+            foreach (var gun in candidates)//遍历所有武器并逐把评分，保留最高分
+            {
+                float score = WeaponScorer.Score(stats, gun, candidates);
+                if (score <= bestScore) continue;
+                bestScore = score;
+                RecommendedWeapon = gun.Name;
+            }
+            string result = RecommendedWeapon == null ? "未推荐：武器配置表为空" : $"推荐：{RecommendedWeapon}（匹配分 {bestScore:F1}）";
+            if (RecommendedWeapon != null)//有推荐结果时自动装备对应武器，缺少预制体则保持原武器
+                result += WeaponLoadout.Equip(RecommendedWeapon) ? $"已自动装备" : "未装备";
+            roundInfoText.text += "\n" + result;
+            Debug.Log("[武器推荐] " + result);
+        }
+        catch (System.Exception e)
+        {
+            if (!this) return;
+            roundInfoText.text += "\n未推荐：无法读取武器配置";
+            Debug.LogWarning($"[武器推荐] 读取或解析配置失败（{e.GetType().Name}），请检查数据库连接与表结构。");
+        }
+    }
+
+    #endregion
 
     #region 按钮点击的回调函数
     /// <summary>“继续游戏”按钮回调</summary>

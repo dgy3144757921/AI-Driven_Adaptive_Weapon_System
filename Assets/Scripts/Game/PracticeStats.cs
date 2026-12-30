@@ -1,6 +1,9 @@
-using System;
+﻿using System;
 using UnityEngine;
 
+/// <summary>
+/// 玩家行为信息统计
+/// </summary>
 public sealed class PracticeStats
 {
     public const float NearLimitMeters = 15f; // 近距离上限，等于此值归入中距离
@@ -36,7 +39,7 @@ public sealed class PracticeStats
     /// <summary>爆头率</summary>
     public float? HeadshotRatio => Ratio(headHits, ZonedHits);
 
-    /// <summary>下一回合取走上一次正常练习结果，防止场景重载重复推荐。</summary>
+    /// <summary>进入新回合时取走并清空上一次正常练习结果，防止场景重载重复推荐</summary>
     internal static PracticeStats TakeCompleted()
     {
         var stats = LastCompleted;

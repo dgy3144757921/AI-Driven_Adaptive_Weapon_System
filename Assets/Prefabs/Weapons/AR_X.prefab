@@ -765,7 +765,7 @@ MonoBehaviour:
   - {fileID: 3750454332388565553}
   - {fileID: 6872213712708050964}
   - {fileID: 3935812265518523429}
-  CrossCenterImgOn: 1
+  CrossCenterImgOn: 0
   spreadMultiplier: 1
 --- !u!114 &6389220712404415871
 MonoBehaviour:
