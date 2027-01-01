@@ -64,16 +64,16 @@ internal static class WeaponScorer
             //按玩家点射／连射占比混合两种单项分：点射适合度 + 点射/连射占比 *（连射适合度-点射适合度）
             Add(ref evidence, ref available, Mathf.Lerp(tapFit, continuousFit, sustained), 25f, stats.BurstCount, FullBurstSample);//累加点射/连射倾向维度的得分到最终武器评分
         }
-        // 腰射／开镜倾向 权重（10%）：
+        // 腰射／开镜倾向 权重（15%）：
         // 开镜端同时考虑瞄准扩散和开镜后坐稳定性，两项各占一半；腰射端由腰射扩散属性分决定
         float adsFit = (aim + adsStability) / 2f;//开镜射击适合度
         if (stats.AdsTimeRatio.HasValue)
             //适合度：按开镜开火时长占比混合腰射扩散属性分和开镜射击适合度
-            Add(ref evidence, ref available, Mathf.Lerp(hip, adsFit, stats.AdsTimeRatio.Value), 10f, stats.ShotsFired, FullShotSample);
-        // 移动开火权重（10%）：
+            Add(ref evidence, ref available, Mathf.Lerp(hip, adsFit, stats.AdsTimeRatio.Value), 15f, stats.ShotsFired, FullShotSample);
+        // 移动开火权重（15%）：
         if (stats.MovingFireRatio.HasValue)
             //适合度：站定端用开镜精度代表精确射击能力，移动端用腰射精度和稳定性的均值，用跑打占比混合两种单项分
-            Add(ref evidence, ref available, Mathf.Lerp(aim, (hip + stability) / 2f, stats.MovingFireRatio.Value), 10f, stats.ShotsFired, FullShotSample);
+            Add(ref evidence, ref available, Mathf.Lerp(aim, (hip + stability) / 2f, stats.MovingFireRatio.Value), 15f, stats.ShotsFired, FullShotSample);
         // 头身收益权重（15%）：
         if (stats.HeadshotRatio.HasValue)
         {
@@ -83,11 +83,11 @@ internal static class WeaponScorer
             //适合度：按爆头率混合头部命中和身体命中伤害属性分
             Add(ref evidence, ref available, Mathf.Lerp(body, head, stats.HeadshotRatio.Value), 15f, stats.ZonedHits, FullHitSample);
         }
-        // 操控辅助权重（15%）：
+        // 操控辅助权重（5%）：
         //适合度：命中率为 0 时适合度完全参考后坐力稳定性和后坐力恢复属性分；命中率达到 100% 时所有枪在此项均得 0.5，不反向奖励难操控的枪
         //根据命中率混合两种单项分
         float assistance = Mathf.Lerp((stability + recovery) / 2f, 0.5f, stats.HitRate);
-        Add(ref evidence, ref available, assistance, 15f, stats.ShotsFired, FullShotSample);
+        Add(ref evidence, ref available, assistance, 5f, stats.ShotsFired, FullShotSample);
 
         // 从中性分 50 开始计分
         return Mathf.Clamp(50f + 100f * evidence / available, 0f, 100f);

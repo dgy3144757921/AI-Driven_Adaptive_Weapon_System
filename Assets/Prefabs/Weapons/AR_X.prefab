@@ -631,7 +631,7 @@ MonoBehaviour:
   originRate: 0.12
   semiRate: 0.2
   aimingSpreadFactor: 2
-  bulletForce: 200
+  bulletForce: 250
   bulletMag: 25
   bodyDamage: 50
   headDamage: 100
@@ -794,7 +794,7 @@ MonoBehaviour:
   - 0.2
   horizontalRandomMaxAngle: 0.3
   aimingRecoilMultiplier: 1
-  recoverySpeed: 8
+  recoverySpeed: 10
 --- !u!1 &905245225683410749
 GameObject:
   m_ObjectHideFlags: 0

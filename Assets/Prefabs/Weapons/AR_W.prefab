@@ -13240,8 +13240,8 @@ MonoBehaviour:
   range: 400
   originRate: 0.15
   semiRate: 0.25
-  aimingSpreadFactor: 2
-  bulletForce: 200
+  aimingSpreadFactor: 1
+  bulletForce: 300
   bulletMag: 25
   bodyDamage: 60
   headDamage: 130
@@ -13400,8 +13400,8 @@ MonoBehaviour:
   - -0.05
   - 0.1
   horizontalRandomMaxAngle: 0.2
-  aimingRecoilMultiplier: 1
-  recoverySpeed: 8
+  aimingRecoilMultiplier: 0.9
+  recoverySpeed: 10
 --- !u!1 &4825851272785881809
 GameObject:
   m_ObjectHideFlags: 0

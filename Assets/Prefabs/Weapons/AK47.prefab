@@ -517,7 +517,7 @@ MonoBehaviour:
   originRate: 0.12
   semiRate: 0.2
   aimingSpreadFactor: 4
-  bulletForce: 150
+  bulletForce: 200
   bulletMag: 30
   bodyDamage: 50
   headDamage: 100
