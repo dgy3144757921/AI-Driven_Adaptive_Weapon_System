@@ -8,6 +8,13 @@ internal static class WeaponScorer
     private const int FullHitSample = 10; // 命中分布维度达到完整权重所需的有效命中数
     private const int FullBurstSample = 5; // 点射／连射倾向维度达到完整权重所需的有效射击轮数
 
+    private const float RangeWeight = 43f;    // 射击距离权重（%）
+    private const float BurstWeight = 38f;    // 点射／连射倾向权重（%）
+    private const float AdsWeight = 5f;       // 腰射／开镜倾向权重（%）
+    private const float MovingWeight = 5f;    // 移动开火权重（%）
+    private const float HitZoneWeight = 5f;   // 头身收益权重（%）
+    private const float AssistanceWeight = 4f; // 操控辅助权重（%）
+
 
     /// <summary>
     /// 计算武器的匹配分值（0～100）；缺样本的维度不参与，小样本结果向中性分收缩
@@ -32,7 +39,7 @@ internal static class WeaponScorer
 
         if (stats.ShotsHit > 0)
         {
-            // 射击距离 权重（25%）：射程、瞄准视野和子弹初速度共同决定距离适配能力，再用近、中、远各档的命中占比加权
+            // 射击距离 权重（43%）：射程、瞄准视野和子弹初速度共同决定距离适配能力，再用近、中、远各档的命中占比加权
 
             float range = Relative(gun, candidates, (WeaponCandidate w) => w.Range);//射程属性分
             float zoom = 1f - Relative(gun, candidates, (WeaponCandidate w) => w.AimingFieldOfView);//瞄具倍率属性分
@@ -45,11 +52,11 @@ internal static class WeaponScorer
 
             float middle = 1f - Mathf.Abs(2f * reach - 1f);//中距离适合度
             float fit = (stats.NearHitCount * (1f - reach) + stats.MediumHitCount * middle + stats.FarHitCount * reach) / stats.ShotsHit;//距离维度适合度
-            Add(ref evidence, ref available, fit, 25f, stats.ShotsHit, FullHitSample);//累加射击距离维度的得分到最终武器评分
+            Add(ref evidence, ref available, fit, RangeWeight, stats.ShotsHit, FullHitSample);//累加射击距离维度的得分到最终武器评分
         }
         if (stats.BurstCount > 0)
         {
-            // 点射／连射倾向 权重（25%）：统计整局所有射击轮，平均每轮射击发射 1 发子弹时只看点射分，5 发及以上只看连射分
+            // 点射／连射倾向 权重（38%）：统计整局所有射击轮，平均每轮射击发射 1 发子弹时只看点射分，5 发及以上只看连射分
 
             float sustained = Mathf.InverseLerp(1f, 5f, stats.AvgBurstShots);//计算点射／连射占比
 
@@ -62,32 +69,32 @@ internal static class WeaponScorer
             float tapFit = (stability + recovery + (gun.Auto ? 0.5f : 1f)) / 3f;
 
             //按玩家点射／连射占比混合两种单项分：点射适合度 + 点射/连射占比 *（连射适合度-点射适合度）
-            Add(ref evidence, ref available, Mathf.Lerp(tapFit, continuousFit, sustained), 25f, stats.BurstCount, FullBurstSample);//累加点射/连射倾向维度的得分到最终武器评分
+            Add(ref evidence, ref available, Mathf.Lerp(tapFit, continuousFit, sustained), BurstWeight, stats.BurstCount, FullBurstSample);//累加点射/连射倾向维度的得分到最终武器评分
         }
-        // 腰射／开镜倾向 权重（15%）：
+        // 腰射／开镜倾向 权重（5%）：
         // 开镜端同时考虑瞄准扩散和开镜后坐稳定性，两项各占一半；腰射端由腰射扩散属性分决定
         float adsFit = (aim + adsStability) / 2f;//开镜射击适合度
         if (stats.AdsTimeRatio.HasValue)
             //适合度：按开镜开火时长占比混合腰射扩散属性分和开镜射击适合度
-            Add(ref evidence, ref available, Mathf.Lerp(hip, adsFit, stats.AdsTimeRatio.Value), 15f, stats.ShotsFired, FullShotSample);
-        // 移动开火权重（15%）：
+            Add(ref evidence, ref available, Mathf.Lerp(hip, adsFit, stats.AdsTimeRatio.Value), AdsWeight, stats.ShotsFired, FullShotSample);
+        // 移动开火权重（5%）：
         if (stats.MovingFireRatio.HasValue)
             //适合度：站定端用开镜精度代表精确射击能力，移动端用腰射精度和稳定性的均值，用跑打占比混合两种单项分
-            Add(ref evidence, ref available, Mathf.Lerp(aim, (hip + stability) / 2f, stats.MovingFireRatio.Value), 15f, stats.ShotsFired, FullShotSample);
-        // 头身收益权重（15%）：
+            Add(ref evidence, ref available, Mathf.Lerp(aim, (hip + stability) / 2f, stats.MovingFireRatio.Value), MovingWeight, stats.ShotsFired, FullShotSample);
+        // 头身收益权重（5%）：
         if (stats.HeadshotRatio.HasValue)
         {
-            float body = Relative(gun, candidates, (WeaponCandidate w) => w.BodyDamage);//头部命中伤害属性分
-            float head = Relative(gun, candidates, (WeaponCandidate w) => w.HeadDamage);//身体命中伤害属性分
+            float body = Relative(gun, candidates, (WeaponCandidate w) => w.BodyDamage);//身体命中伤害属性分
+            float head = Relative(gun, candidates, (WeaponCandidate w) => w.HeadDamage);//头部命中伤害属性分
 
             //适合度：按爆头率混合头部命中和身体命中伤害属性分
-            Add(ref evidence, ref available, Mathf.Lerp(body, head, stats.HeadshotRatio.Value), 15f, stats.ZonedHits, FullHitSample);
+            Add(ref evidence, ref available, Mathf.Lerp(body, head, stats.HeadshotRatio.Value), HitZoneWeight, stats.ZonedHits, FullHitSample);
         }
-        // 操控辅助权重（5%）：
+        // 操控辅助权重（4%）：
         //适合度：命中率为 0 时适合度完全参考后坐力稳定性和后坐力恢复属性分；命中率达到 100% 时所有枪在此项均得 0.5，不反向奖励难操控的枪
         //根据命中率混合两种单项分
         float assistance = Mathf.Lerp((stability + recovery) / 2f, 0.5f, stats.HitRate);
-        Add(ref evidence, ref available, assistance, 5f, stats.ShotsFired, FullShotSample);
+        Add(ref evidence, ref available, assistance, AssistanceWeight, stats.ShotsFired, FullShotSample);
 
         // 从中性分 50 开始计分
         return Mathf.Clamp(50f + 100f * evidence / available, 0f, 100f);
